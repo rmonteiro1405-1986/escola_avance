@@ -48,10 +48,10 @@
               <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider bg-accent-500 text-white">
                 Escola Avance
               </span>
-              <span class="text-xs text-slate-300 font-medium hidden sm:inline">Formação Cristã · 2º Ano / 2º Semestre</span>
+              <span class="text-xs text-slate-300 font-medium hidden sm:inline">2º Ano / 2º Semestre</span>
             </div>
             <h1 class="text-lg sm:text-xl font-extrabold tracking-tight mt-1">
-              Banco de Questões &amp; Simulado Interativo
+              Simulado Interativo
             </h1>
           </div>
 
@@ -123,41 +123,6 @@
 
   <!-- Conteúdo Principal -->
   <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 flex-1">
-    <!-- Banner Limpo de Boas-Vindas para a Turma -->
-    <section
-      id="welcomeBanner"
-      aria-label="Aviso de revisão colaborativa para a turma"
-      class="mb-5 rounded-2xl bg-gradient-to-r from-brand-50 via-white to-accent-50 border border-brand-100 shadow-2xs p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5"
-    >
-      <div class="flex items-start gap-3">
-        <div class="w-9 h-9 rounded-xl bg-accent-100 text-accent-600 flex items-center justify-center shrink-0 mt-0.5">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-          </svg>
-        </div>
-        <div>
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="text-xs font-extrabold uppercase tracking-wider text-brand-800">
-              Revisão Colaborativa · Turma Escola Avance
-            </span>
-            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">
-              Progresso individual limpo
-            </span>
-          </div>
-          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mt-1">
-            Bem-vindos! Este simulado reúne as <strong>65 questões</strong> de revisão para a prova (2º ano, 2º semestre de 2026 — Módulos I a VI). Seu progresso começa <strong>zerado e salvo apenas no seu navegador</strong>, sem interferir no treino dos colegas.
-          </p>
-        </div>
-      </div>
-      <button
-        type="button"
-        id="btnDismissWelcome"
-        class="self-end sm:self-center shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 bg-white/80 hover:bg-white border border-slate-200 transition"
-      >
-        Entendi
-      </button>
-    </section>
-
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
 
       <!-- Coluna Principal (Filtros + Questões) -->
@@ -331,8 +296,8 @@
   <!-- Rodapé -->
   <footer class="bg-white border-t border-slate-200 py-4 mt-8">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-      <span>Escola Avance — Formação Cristã (2º Ano · 2º Semestre)</span>
-      <span>Banco completo com 65 questões baseadas na Apostila do Aluno</span>
+      <span>Escola Avance (2º Ano · 2º Semestre)</span>
+      <span>Simulado completo com 65 questões baseadas na Apostila do Aluno</span>
     </div>
   </footer>
 
@@ -1276,7 +1241,6 @@
 
     // Estado da Aplicação (chave limpa dedicada à versão compartilhada da turma)
     const STORAGE_KEY = 'escola_avance_2ano_2sem_2026_turma_v1';
-    const WELCOME_DISMISSED_KEY = 'escola_avance_welcome_dismissed_v1';
     let state = {
       userAnswers: {},       // { [questionId]: 'A' | 'B' | 'C' | 'D' }
       selectedModule: 'all', // 'all' | '1'..'6'
@@ -1871,22 +1835,6 @@
         resetModal.classList.add('hidden');
         renderApp();
         showToast('Simulado reiniciado com sucesso!');
-      });
-
-      // Banner de Boas-Vindas para a Turma
-      const welcomeBanner = document.getElementById('welcomeBanner');
-      const btnDismissWelcome = document.getElementById('btnDismissWelcome');
-      try {
-        if (localStorage.getItem(WELCOME_DISMISSED_KEY) === '1') {
-          welcomeBanner.classList.add('hidden');
-        }
-      } catch (e) {}
-
-      btnDismissWelcome.addEventListener('click', () => {
-        welcomeBanner.classList.add('hidden');
-        try {
-          localStorage.setItem(WELCOME_DISMISSED_KEY, '1');
-        } catch (e) {}
       });
 
       renderApp();
