@@ -320,23 +320,24 @@
                 <span id="lblShuffleQ">Embaralhar Questões</span>
               </button>
 
-              <button
-                type="button"
-                id="btnShuffleOptions"
-                aria-pressed="false"
-                class="flex-1 sm:flex-initial justify-center inline-flex items-center gap-1.5 px-3 py-2.5 sm:py-2 rounded-xl text-xs font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition"
-                title="Embaralhar a ordem das alternativas A, B, C e D"
-              >
-                <svg class="w-4 h-4 text-accent-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
-                </svg>
-                <span id="lblShuffleOpt">Embaralhar Alternativas: OFF</span>
+          <!-- Terceira Linha de Controles: Modo de Exibição + Resultado + Reiniciar -->
+          <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <!-- Modo de Exibição -->
+            <div class="grid grid-cols-2 sm:flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200 w-full sm:w-auto">
+              <button type="button" id="btnModeSingle" aria-pressed="true" class="px-3 py-2.5 sm:py-2 rounded-lg text-xs font-bold transition bg-brand-800 text-white shadow-xs text-center">
+                Uma por vez
               </button>
+              <button type="button" id="btnModeList" aria-pressed="false" class="px-3 py-2.5 sm:py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition text-center">
+                Lista completa
+              </button>
+            </div>
 
+            <!-- Opções de Resultado e Reset -->
+            <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto sm:justify-end">
               <button
                 type="button"
                 id="btnOpenResult"
-                class="flex-1 sm:flex-initial justify-center inline-flex items-center gap-1.5 px-3 py-2.5 sm:py-2 rounded-xl text-xs font-bold border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition"
+                class="flex-1 sm:flex-initial justify-center inline-flex items-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-xl text-xs font-bold border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition"
               >
                 <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -347,7 +348,7 @@
               <button
                 type="button"
                 id="btnOpenReset"
-                class="w-full sm:w-auto justify-center inline-flex items-center gap-1.5 px-3 py-2.5 sm:py-2 rounded-xl text-xs font-semibold border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 transition"
+                class="flex-1 sm:flex-initial justify-center inline-flex items-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-xl text-xs font-semibold border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 transition"
               >
                 <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -365,7 +366,6 @@
             <span id="singleFilterBadge" class="text-xs text-slate-500">Todos os Módulos</span>
           </div>
           <div class="flex items-center gap-3">
-            <span class="hidden md:inline text-[11px] text-slate-400">Atalhos: 1-4 / A-D e Setas</span>
             <div class="w-full sm:w-48 bg-slate-200 h-2 rounded-full overflow-hidden">
               <div id="singleProgressBar" class="bg-brand-800 h-full rounded-full transition-all duration-300" style="width: 1.5%"></div>
             </div>
@@ -1403,10 +1403,7 @@
       selectedModule: 'all',    // 'all' | '1'..'6'
       statusFilter: 'all',      // 'all' | 'unanswered' | 'wrong'
       viewMode: 'single',       // 'single' | 'list'
-      currentIndex: 0,
-      shuffledQuestionIds: null,// array de IDs ou null
-      shuffleOptions: false,
-      optionOrders: {}          // { [questionId]: [2, 0, 3, 1] }
+      currentIndex: 0
     };
 
     function formatQCode(id) {
@@ -1427,9 +1424,6 @@
             state.statusFilter = parsed.statusFilter || 'all';
             state.viewMode = parsed.viewMode || 'single';
             state.currentIndex = Number.isInteger(parsed.currentIndex) ? parsed.currentIndex : 0;
-            state.shuffledQuestionIds = Array.isArray(parsed.shuffledQuestionIds) ? parsed.shuffledQuestionIds : null;
-            state.shuffleOptions = Boolean(parsed.shuffleOptions);
-            state.optionOrders = parsed.optionOrders || {};
           }
         }
       } catch (e) {
@@ -1458,24 +1452,6 @@
       }, 2800);
     }
 
-    // Embaralhamento Fisher-Yates
-    function shuffleArray(arr) {
-      const copy = [...arr];
-      for (let i = copy.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [copy[i], copy[j]] = [copy[j], copy[i]];
-      }
-      return copy;
-    }
-
-    function generateAllOptionOrders() {
-      const orders = {};
-      QUESTIONS_DATA.forEach(q => {
-        orders[q.id] = shuffleArray([0, 1, 2, 3]);
-      });
-      state.optionOrders = orders;
-    }
-
     // Indica se as correções devem estar visíveis no momento
     function isCorrectionVisible() {
       return state.studyMode === 'study' || state.examSubmitted;
@@ -1484,10 +1460,6 @@
     // Obter lista de questões filtradas e ordenadas
     function getFilteredQuestions() {
       let baseList = [...QUESTIONS_DATA];
-      if (state.shuffledQuestionIds) {
-        const map = new Map(baseList.map(q => [q.id, q]));
-        baseList = state.shuffledQuestionIds.map(id => map.get(id)).filter(Boolean);
-      }
 
       if (state.selectedModule !== 'all') {
         const modNum = Number(state.selectedModule);
@@ -1643,15 +1615,8 @@
       const isCorrect = isAnswered && userAns === q.answer;
       const qCode = formatQCode(q.id);
 
-      // Definir ordem das alternativas (índices 0..3)
-      let orderedIndices = [0, 1, 2, 3];
-      if (state.shuffleOptions) {
-        if (!Array.isArray(state.optionOrders[q.id]) || state.optionOrders[q.id].length !== 4) {
-          state.optionOrders[q.id] = shuffleArray([0, 1, 2, 3]);
-        }
-        orderedIndices = state.optionOrders[q.id];
-      }
-
+      // Ordem fixa das alternativas A, B, C, D (índices 0..3)
+      const orderedIndices = [0, 1, 2, 3];
       const displayLetters = ['A', 'B', 'C', 'D'];
 
       const optionsHtml = orderedIndices.map((origIdx, visualPos) => {
@@ -1738,8 +1703,8 @@
       }).join('');
 
       // Letra visual da resposta correta (para exibir corretamente mesmo quando embaralhada)
-      const correctVisualIndex = orderedIndices.indexOf(q.answer);
-      const correctVisualLetter = displayLetters[correctVisualIndex >= 0 ? correctVisualIndex : q.answer];
+      // Letra visual da resposta correta
+      const correctVisualLetter = displayLetters[q.answer];
 
       // Caixa de Feedback Imediato (visível no Modo Estudo após responder ou no Modo Prova após finalizar)
       let feedbackHtml = '';
@@ -1826,9 +1791,6 @@
 
     window.handleClearSingleQuestion = function(questionId) {
       delete state.userAnswers[questionId];
-      if (state.shuffleOptions) {
-        state.optionOrders[questionId] = shuffleArray([0, 1, 2, 3]);
-      }
       saveState();
       renderApp();
     };
@@ -1955,31 +1917,6 @@
         btnList.setAttribute('aria-pressed', 'true');
         btnSingle.className = 'px-3 py-2.5 sm:py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition text-center';
         btnSingle.setAttribute('aria-pressed', 'false');
-      }
-
-      // Atualizar rótulos de embaralhamento
-      const btnShuffleQ = document.getElementById('btnShuffleQuestions');
-      const lblShuffleQ = document.getElementById('lblShuffleQ');
-      if (state.shuffledQuestionIds) {
-        btnShuffleQ.className = 'flex-1 sm:flex-initial justify-center inline-flex items-center gap-1.5 px-3 py-2.5 sm:py-2 rounded-xl text-xs font-bold border border-brand-700 bg-brand-50 text-brand-900 transition';
-        btnShuffleQ.setAttribute('aria-pressed', 'true');
-        lblShuffleQ.textContent = 'Ordem Embaralhada';
-      } else {
-        btnShuffleQ.className = 'flex-1 sm:flex-initial justify-center inline-flex items-center gap-1.5 px-3 py-2.5 sm:py-2 rounded-xl text-xs font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition';
-        btnShuffleQ.setAttribute('aria-pressed', 'false');
-        lblShuffleQ.textContent = 'Embaralhar Questões';
-      }
-
-      const btnShuffleOpt = document.getElementById('btnShuffleOptions');
-      const lblShuffleOpt = document.getElementById('lblShuffleOpt');
-      if (state.shuffleOptions) {
-        btnShuffleOpt.className = 'flex-1 sm:flex-initial justify-center inline-flex items-center gap-1.5 px-3 py-2.5 sm:py-2 rounded-xl text-xs font-bold border border-accent-500 bg-accent-50 text-accent-600 transition';
-        btnShuffleOpt.setAttribute('aria-pressed', 'true');
-        lblShuffleOpt.textContent = 'Embaralhar Alternativas: ON';
-      } else {
-        btnShuffleOpt.className = 'flex-1 sm:flex-initial justify-center inline-flex items-center gap-1.5 px-3 py-2.5 sm:py-2 rounded-xl text-xs font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition';
-        btnShuffleOpt.setAttribute('aria-pressed', 'false');
-        lblShuffleOpt.textContent = 'Embaralhar Alternativas: OFF';
       }
 
       const filtered = getFilteredQuestions();
@@ -2159,33 +2096,6 @@
         renderApp();
       });
 
-      // Embaralhar questões
-      document.getElementById('btnShuffleQuestions').addEventListener('click', () => {
-        if (state.shuffledQuestionIds) {
-          state.shuffledQuestionIds = null;
-          showToast('Ordem original (Q01–Q65) restaurada.');
-        } else {
-          state.shuffledQuestionIds = shuffleArray(QUESTIONS_DATA.map(q => q.id));
-          showToast('Ordem das questões embaralhada!');
-        }
-        state.currentIndex = 0;
-        saveState();
-        renderApp();
-      });
-
-      // Embaralhar alternativas
-      document.getElementById('btnShuffleOptions').addEventListener('click', () => {
-        state.shuffleOptions = !state.shuffleOptions;
-        if (state.shuffleOptions) {
-          generateAllOptionOrders();
-          showToast('Alternativas embaralhadas com mapeamento seguro.');
-        } else {
-          showToast('Alternativas na ordem original (A, B, C, D).');
-        }
-        saveState();
-        renderApp();
-      });
-
       // Navegação Anterior / Próxima / Jump
       document.getElementById('btnPrevQuestion').addEventListener('click', () => {
         if (state.currentIndex > 0) {
@@ -2274,9 +2184,6 @@
         state.userAnswers = {};
         state.examSubmitted = false;
         state.currentIndex = 0;
-        if (state.shuffleOptions) {
-          generateAllOptionOrders();
-        }
         saveState();
         resetModal.classList.add('hidden');
         renderApp();
