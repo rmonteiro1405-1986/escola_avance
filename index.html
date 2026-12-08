@@ -1,0 +1,1896 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulado Interativo — Escola Avance (2º Ano / 2º Semestre)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              900: '#0f2544',
+              800: '#1e3a5f',
+              700: '#274b7a',
+              100: '#e6eef8',
+              50: '#f4f8fc',
+            },
+            accent: {
+              600: '#b45309',
+              500: '#d97706',
+              100: '#fef3c7',
+              50: '#fffbeb',
+            }
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Cabeçalho Institucional e Placar Fixo -->
+  <header class="bg-brand-900 text-white shadow-lg sticky top-0 z-30 border-b border-brand-700">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 sm:py-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Título -->
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider bg-accent-500 text-white">
+                Escola Avance
+              </span>
+              <span class="text-xs text-slate-300 font-medium hidden sm:inline">Formação Cristã · 2º Ano / 2º Semestre</span>
+            </div>
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight mt-1">
+              Banco de Questões &amp; Simulado Interativo
+            </h1>
+          </div>
+
+          <!-- Botão Mobile para Resumo por Módulo -->
+          <button
+            id="btnToggleStatsMobile"
+            type="button"
+            class="lg:hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-brand-800 hover:bg-brand-700 text-xs font-semibold border border-brand-700 transition"
+          >
+            <svg class="w-4 h-4 text-accent-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            </svg>
+            Módulos
+          </button>
+        </div>
+
+        <!-- Placar em Tempo Real -->
+        <div class="grid grid-cols-4 gap-2 sm:gap-3 bg-brand-800/90 p-2 sm:p-2.5 rounded-2xl border border-brand-700">
+          <div class="text-center px-2">
+            <span class="block text-[10px] sm:text-xs uppercase tracking-wider text-slate-300 font-semibold">Respondidas</span>
+            <span id="statAnswered" class="text-base sm:text-lg font-extrabold text-white">0 / 65</span>
+          </div>
+          <div class="text-center px-2 border-l border-brand-700">
+            <span class="block text-[10px] sm:text-xs uppercase tracking-wider text-emerald-300 font-semibold">Acertos</span>
+            <span id="statCorrect" class="text-base sm:text-lg font-extrabold text-emerald-400">0</span>
+          </div>
+          <div class="text-center px-2 border-l border-brand-700">
+            <span class="block text-[10px] sm:text-xs uppercase tracking-wider text-rose-300 font-semibold">Erros</span>
+            <span id="statWrong" class="text-base sm:text-lg font-extrabold text-rose-400">0</span>
+          </div>
+          <div class="text-center px-2 border-l border-brand-700">
+            <span class="block text-[10px] sm:text-xs uppercase tracking-wider text-amber-300 font-semibold">Aproveit.</span>
+            <span id="statAccuracy" class="text-base sm:text-lg font-extrabold text-amber-400">0%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Notificação Flutuante (Substitui alert/confirm) -->
+  <div id="toastBanner" class="hidden fixed bottom-5 right-5 z-50 max-w-sm bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl border border-slate-700 flex items-center gap-3 transition-all">
+    <span id="toastMessage" class="text-sm font-medium"></span>
+  </div>
+
+  <!-- Modal de Confirmação de Reinício -->
+  <div id="resetModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+      <div class="flex items-center gap-3 text-rose-600 mb-3">
+        <div class="w-10 h-10 rounded-full bg-rose-100 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+        </div>
+        <h3 class="text-lg font-bold text-slate-900">Reiniciar Simulado?</h3>
+      </div>
+      <p class="text-sm text-slate-600 leading-relaxed mb-5">
+        Todas as suas respostas marcadas e estatísticas de aproveitamento serão apagadas para você começar novamente. Deseja continuar?
+      </p>
+      <div class="flex justify-end gap-2.5">
+        <button id="btnCancelReset" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">
+          Cancelar
+        </button>
+        <button id="btnConfirmReset" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 transition">
+          Sim, reiniciar tudo
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Conteúdo Principal -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 flex-1">
+    <!-- Banner Limpo de Boas-Vindas para a Turma -->
+    <section
+      id="welcomeBanner"
+      aria-label="Aviso de revisão colaborativa para a turma"
+      class="mb-5 rounded-2xl bg-gradient-to-r from-brand-50 via-white to-accent-50 border border-brand-100 shadow-2xs p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5"
+    >
+      <div class="flex items-start gap-3">
+        <div class="w-9 h-9 rounded-xl bg-accent-100 text-accent-600 flex items-center justify-center shrink-0 mt-0.5">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-brand-800">
+              Revisão Colaborativa · Turma Escola Avance
+            </span>
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">
+              Progresso individual limpo
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mt-1">
+            Bem-vindos! Este simulado reúne as <strong>65 questões</strong> de revisão para a prova (2º ano, 2º semestre de 2026 — Módulos I a VI). Seu progresso começa <strong>zerado e salvo apenas no seu navegador</strong>, sem interferir no treino dos colegas.
+          </p>
+        </div>
+      </div>
+      <button
+        type="button"
+        id="btnDismissWelcome"
+        class="self-end sm:self-center shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 bg-white/80 hover:bg-white border border-slate-200 transition"
+      >
+        Entendi
+      </button>
+    </section>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
+
+      <!-- Coluna Principal (Filtros + Questões) -->
+      <div class="lg:col-span-8 space-y-4 sm:space-y-5">
+
+        <!-- Painel de Controles e Filtros -->
+        <section class="bg-white rounded-2xl shadow-xs border border-slate-200 p-4 sm:p-5 space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            <!-- Filtro por Módulo -->
+            <div>
+              <label for="moduleSelect" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                Filtrar por Módulo
+              </label>
+              <select
+                id="moduleSelect"
+                class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-800 focus:border-brand-800"
+              >
+                <option value="all">Todos os Módulos (65 questões)</option>
+                <option value="1">Módulo I — Batalha Espiritual (1–15)</option>
+                <option value="2">Módulo II — Ética Cristã (16–25)</option>
+                <option value="3">Módulo III — Cosmovisão Bíblica (26–36)</option>
+                <option value="4">Módulo IV — Mover Profético (37–46)</option>
+                <option value="5">Módulo V — Novo Testamento (47–55)</option>
+                <option value="6">Módulo VI — Fim dos Tempos (56–65)</option>
+              </select>
+            </div>
+
+            <!-- Filtro Rápido de Status -->
+            <div>
+              <span class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                Filtro de Revisão
+              </span>
+              <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
+                <button type="button" data-status="all" class="status-btn py-2 px-2 rounded-lg text-xs font-bold transition bg-white text-brand-900 shadow-xs">
+                  Todas
+                </button>
+                <button type="button" data-status="unanswered" class="status-btn py-2 px-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
+                  Não resp.
+                </button>
+                <button type="button" data-status="wrong" class="status-btn py-2 px-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
+                  Erradas
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Segunda Linha de Controles: Modo de Exibição + Embaralhar + Reiniciar -->
+          <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <!-- Modo de Exibição -->
+            <div class="grid grid-cols-2 sm:flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200 w-full sm:w-auto">
+              <button type="button" id="btnModeSingle" class="px-3 py-2.5 sm:py-2 rounded-lg text-xs font-bold transition bg-brand-800 text-white shadow-xs text-center">
+                Uma por vez
+              </button>
+              <button type="button" id="btnModeList" class="px-3 py-2.5 sm:py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition text-center">
+                Lista completa
+              </button>
+            </div>
+
+            <!-- Opções de Embaralhamento e Reset -->
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                id="btnShuffleQuestions"
+                class="flex-1 sm:flex-initial justify-center inline-flex items-center gap-1.5 px-3 py-2.5 sm:py-2 rounded-xl text-xs font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition"
+                title="Embaralhar a ordem das questões exibidas"
+              >
+                <svg class="w-4 h-4 text-brand-700 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4h5l2 3m4 10h5m0 0l-3-3m3 3l-3 3M4 20h5l6-12h5m0 0l-3-3m3 3l-3 3" />
+                </svg>
+                <span id="lblShuffleQ">Embaralhar Questões</span>
+              </button>
+
+              <button
+                type="button"
+                id="btnShuffleOptions"
+                class="flex-1 sm:flex-initial justify-center inline-flex items-center gap-1.5 px-3 py-2.5 sm:py-2 rounded-xl text-xs font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition"
+                title="Embaralhar a ordem das alternativas A, B, C e D"
+              >
+                <svg class="w-4 h-4 text-accent-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
+                </svg>
+                <span id="lblShuffleOpt">Embaralhar Alternativas: OFF</span>
+              </button>
+
+              <button
+                type="button"
+                id="btnOpenReset"
+                class="w-full sm:w-auto justify-center inline-flex items-center gap-1.5 px-3 py-2.5 sm:py-2 rounded-xl text-xs font-semibold border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 transition"
+              >
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                Reiniciar Simulado
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Barra de Progresso do Filtro Atual (Modo Uma por vez) -->
+        <div id="singleProgressWrapper" class="bg-white rounded-2xl shadow-xs border border-slate-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div class="flex items-center justify-between sm:justify-start gap-3">
+            <span id="singleCounterText" class="text-xs font-bold text-brand-900">Questão 1 de 65</span>
+            <span id="singleFilterBadge" class="text-xs text-slate-500">Todos os Módulos</span>
+          </div>
+          <div class="w-full sm:w-56 bg-slate-200 h-2 rounded-full overflow-hidden">
+            <div id="singleProgressBar" class="bg-brand-800 h-full rounded-full transition-all duration-300" style="width: 1.5%"></div>
+          </div>
+        </div>
+
+        <!-- Container onde as Questões são Renderizadas -->
+        <div id="questionsContainer" class="space-y-5"></div>
+
+        <!-- Navegação Inferior (Modo Uma por vez) -->
+        <div id="singleNavControls" class="bg-white rounded-2xl shadow-xs border border-slate-200 p-4 flex items-center justify-between gap-3">
+          <button
+            type="button"
+            id="btnPrevQuestion"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:pointer-events-none transition"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+            </svg>
+            Anterior
+          </button>
+
+          <!-- Salto rápido de questão -->
+          <div class="flex items-center gap-2">
+            <label for="jumpSelect" class="text-xs font-semibold text-slate-500 hidden sm:inline">Ir para:</label>
+            <select id="jumpSelect" class="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-800"></select>
+          </div>
+
+          <button
+            type="button"
+            id="btnNextQuestion"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold bg-brand-800 text-white hover:bg-brand-900 disabled:opacity-40 disabled:pointer-events-none transition"
+          >
+            Próxima
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Coluna Lateral: Desempenho Detalhado por Módulo -->
+      <aside id="moduleSidebar" class="hidden lg:block lg:col-span-4 space-y-5 lg:sticky lg:top-24">
+        <div class="bg-white rounded-2xl shadow-xs border border-slate-200 p-5">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-base font-extrabold text-slate-900">Desempenho por Módulo</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Clique em um módulo para filtrar</p>
+            </div>
+            <span id="overallBadge" class="px-2.5 py-1 rounded-xl text-xs font-extrabold bg-brand-100 text-brand-900">
+              0 / 65
+            </span>
+          </div>
+
+          <div id="moduleStatsList" class="space-y-3.5"></div>
+
+          <div class="mt-5 pt-4 border-t border-slate-100 text-xs text-slate-500 flex items-center justify-between">
+            <span>Progresso salvo automaticamente no navegador</span>
+            <span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
+          </div>
+        </div>
+      </aside>
+
+    </div>
+  </main>
+
+  <!-- Rodapé -->
+  <footer class="bg-white border-t border-slate-200 py-4 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <span>Escola Avance — Formação Cristã (2º Ano · 2º Semestre)</span>
+      <span>Banco completo com 65 questões baseadas na Apostila do Aluno</span>
+    </div>
+  </footer>
+
+  <script>
+    /**
+     * Banco integral das 65 questões com suas 4 alternativas, gabarito oficial
+     * e justificativa objetiva extraída da Apostila do Aluno (Escola Avance).
+     */
+    const MODULES_INFO = [
+      { id: 1, name: 'Módulo I — Batalha Espiritual', short: 'I. Batalha Espiritual', range: '1–15', total: 15 },
+      { id: 2, name: 'Módulo II — Ética Cristã', short: 'II. Ética Cristã', range: '16–25', total: 10 },
+      { id: 3, name: 'Módulo III — Cosmovisão Bíblica', short: 'III. Cosmovisão Bíblica', range: '26–36', total: 11 },
+      { id: 4, name: 'Módulo IV — Mover Profético', short: 'IV. Mover Profético', range: '37–46', total: 10 },
+      { id: 5, name: 'Módulo V — Novo Testamento', short: 'V. Novo Testamento', range: '47–55', total: 9 },
+      { id: 6, name: 'Módulo VI — Fim dos Tempos', short: 'VI. Fim dos Tempos', range: '56–65', total: 10 },
+    ];
+
+    const QUESTIONS_DATA = [
+      // MÓDULO I (1-15)
+      {
+        id: 1,
+        module: 1,
+        lesson: 'Aula 01 — Conceituando Batalha Espiritual',
+        stem: 'De acordo com a Aula 01, o que aconteceu com a condição do ser humano após o episódio do pecado descrito em Gênesis 3?',
+        options: [
+          { key: 'A', text: 'Passou a viver blindado espiritualmente, mas sem domínio sobre a natureza.' },
+          { key: 'B', text: 'Perdeu sua essência de perfeição e ficou vulnerável, dando legalidade para Satanás agir.' },
+          { key: 'C', text: 'Deixou de sofrer males naturais, passando a enfrentar apenas tentações mentais.' },
+          { key: 'D', text: 'Ganhou imunidade contra mentiras, mas perdeu o acesso ao governo de Deus.' }
+        ],
+        answer: 'B',
+        explanation: 'Conforme a Aula 01 (p. 5), no Jardim do Éden o homem estava blindado, mas com o pecado em Gênesis 3 perdeu sua essência de perfeição e ficou vulnerável, dando legalidade para Satanás agir.'
+      },
+      {
+        id: 2,
+        module: 1,
+        lesson: 'Aula 01 — Conceituando Batalha Espiritual',
+        stem: 'No hebraico antigo, qual termo une mente e coração e indica o lugar onde a pessoa pensa, toma decisões e sente?',
+        options: [
+          { key: 'A', text: 'Chofesh' },
+          { key: 'B', text: 'Perez' },
+          { key: 'C', text: 'Lev' },
+          { key: 'D', text: "Ga'avah" }
+        ],
+        answer: 'C',
+        explanation: 'No destaque da Aula 01 (p. 5), explica-se que no hebraico antigo não há palavra separada para "mente": mente e coração eram uma coisa só, chamada Lev.'
+      },
+      {
+        id: 3,
+        module: 1,
+        lesson: 'Aula 01 — Conceituando Batalha Espiritual',
+        stem: 'Segundo 2 Coríntios 10:3-5 e a abordagem sobre o combate mental, qual é a primeira arma que o inimigo usa para aprisionar a mente?',
+        options: [
+          { key: 'A', text: 'Promover o excesso de trabalho e o isolamento social.' },
+          { key: 'B', text: 'Distorcer a consciência de quem Deus é, do seu poder e da obra consumada da Cruz.' },
+          { key: 'C', text: 'Impedir a leitura das Escrituras por meio de perseguição física.' },
+          { key: 'D', text: 'Substituir a oração por práticas de jejum prolongado.' }
+        ],
+        answer: 'B',
+        explanation: 'A Aula 01 (p. 6) destaca que a primeira arma do inimigo é distorcer a consciência de quem Deus é, do seu poder e da obra consumada da Cruz, criando fortalezas mentais.'
+      },
+      {
+        id: 4,
+        module: 1,
+        lesson: 'Aula 01 — Conceituando Batalha Espiritual',
+        stem: 'Sobre a postura correta diante do inimigo na batalha espiritual, o material alerta para:',
+        options: [
+          { key: 'A', text: 'Não negligenciar a batalha, não subestimar nem superestimar o inimigo, conhecê-lo e ficar atento às suas ciladas.' },
+          { key: 'B', text: 'Evitar o tema da batalha espiritual e manter neutralidade para não atrair ataques.' },
+          { key: 'C', text: 'Concentrar toda a energia em combater pessoas específicas e circunstâncias difíceis.' },
+          { key: 'D', text: 'Enfrentar Satanás exclusivamente com argumentos lógicos e disciplina pessoal.' }
+        ],
+        answer: 'A',
+        explanation: 'Na Aula 01 (pp. 7–9), enfatiza-se que não há neutralidade na guerra espiritual e que devemos evitar tanto subestimar quanto superestimar Satanás, conhecendo suas características e ciladas.'
+      },
+      {
+        id: 5,
+        module: 1,
+        lesson: 'Aula 02 — A Batalha Travada na Mente',
+        stem: 'Na Aula 02, qual conceito hebraico de liberdade é associado à palavra de Jesus em João 8:36 ("verdadeiramente livres")?',
+        options: [
+          { key: 'A', text: 'Makom, que significa posição estabelecida por Deus.' },
+          { key: 'B', text: 'Halakhah, que significa caminhada prática diária.' },
+          { key: 'C', text: 'Chofesh, que envolve não apenas o fim de uma escravidão física, mas tornar-se dono da própria vida e destino fora do cativeiro mental.' },
+          { key: 'D', text: 'Chen, que significa favor imerecido.' }
+        ],
+        answer: 'C',
+        explanation: 'O destaque da Aula 02 (p. 10) ensina que Chofesh no Israel antigo representava a transição para tornar-se dono da própria vida e destino, simbolizando o fim do cativeiro mental da inferioridade.'
+      },
+      {
+        id: 6,
+        module: 1,
+        lesson: 'Aula 02 — A Batalha Travada na Mente',
+        stem: 'Qual das características abaixo NÃO pertence a uma "mente passiva" descrita na Aula 02?',
+        options: [
+          { key: 'A', text: 'Apatia geral e indiferença diante das possibilidades da vida.' },
+          { key: 'B', text: 'Tendência à vitimização e omissão constante.' },
+          { key: 'C', text: 'Viver apenas na teoria e nunca na prática.' },
+          { key: 'D', text: 'Vigilância ativa e busca constante por novos desafios ministeriais.' }
+        ],
+        answer: 'D',
+        explanation: 'Segundo a Aula 02 (p. 14), a mente passiva não reage diante dos desafios, se conforma com tudo, tende à vitimização, se cala intencionalmente e vive só na teoria — o oposto da vigilância ativa.'
+      },
+      {
+        id: 7,
+        module: 1,
+        lesson: 'Aula 02 — A Batalha Travada na Mente',
+        stem: 'No destaque da Aula 02 sobre "brechas", o termo Perez remete a:',
+        options: [
+          { key: 'A', text: 'Uma fenda na parede que parece pequena no início, mas enfraquece toda a estrutura.' },
+          { key: 'B', text: 'Um escudo grande de madeira coberto por couro curtido.' },
+          { key: 'C', text: 'A renovação da mente pela obediência a Cristo.' },
+          { key: 'D', text: 'A autoridade dada aos apóstolos para expulsar demônios.' }
+        ],
+        answer: 'A',
+        explanation: 'No destaque da Aula 02 (p. 15), Perez é explicado como uma fenda na parede que passa despercebida no início, mas enfraquece toda a estrutura devido à omissão e ao medo de confronto.'
+      },
+      {
+        id: 8,
+        module: 1,
+        lesson: 'Aula 02 — A Batalha Travada na Mente',
+        stem: 'Qual das práticas abaixo faz parte do "treinamento" para cultivar a "Mente de Cristo" na Aula 02?',
+        options: [
+          { key: 'A', text: 'Isolar-se de qualquer comunidade cristã até resolver conflitos internos.' },
+          { key: 'B', text: 'Desenvolver pensamentos de gratidão, ter vida de oração e leitura da Palavra, fazer conexões positivas e integrar-se a uma equipe ministerial.' },
+          { key: 'C', text: 'Aceitar pensamentos negativos como inevitáveis pelo resto da vida.' },
+          { key: 'D', text: 'Substituir a meditação bíblica por consumo rápido de informações.' }
+        ],
+        answer: 'B',
+        explanation: 'Na seção "Mente de Cristo" (pp. 15–16), o treinamento inclui pensar positivamente, fazer conexões positivas, ter vida de oração e leitura da Palavra, desenvolver gratidão e integrar-se a uma equipe ministerial.'
+      },
+      {
+        id: 9,
+        module: 1,
+        lesson: 'Aula 03 — Combata o Bom Combate',
+        stem: 'Na Aula 03, qual peça da armadura de Deus (Efésios 6:14-16) é descrita como aquela que segura as demais partes e representa a transparência e a verdade como estilo de vida?',
+        options: [
+          { key: 'A', text: 'Capacete da salvação' },
+          { key: 'B', text: 'Sandálias do evangelho' },
+          { key: 'C', text: 'Cinturão da verdade' },
+          { key: 'D', text: 'Couraça da justiça' }
+        ],
+        answer: 'C',
+        explanation: 'A Aula 03 (p. 17) explica que o Cinturão da verdade segura todas as outras partes da armadura e exige transparência (sem máscaras) e a verdade como estilo de vida.'
+      },
+      {
+        id: 10,
+        module: 1,
+        lesson: 'Aula 03 — Combata o Bom Combate',
+        stem: 'De acordo com a Aula 03, qual é a arma de ataque mencionada em Efésios 6:17b?',
+        options: [
+          { key: 'A', text: 'O escudo da fé' },
+          { key: 'B', text: 'A espada do Espírito, que é a Palavra de Deus' },
+          { key: 'C', text: 'A couraça da justiça' },
+          { key: 'D', text: 'O capacete da salvação' }
+        ],
+        answer: 'B',
+        explanation: 'Conforme a Aula 03 (p. 18), a Espada do Espírito (a Palavra de Deus) é a arma de ataque dos cristãos, seguindo o modelo de Jesus ao vencer a tentação declarando a Palavra.'
+      },
+      {
+        id: 11,
+        module: 1,
+        lesson: 'Aula 03 — Combata o Bom Combate',
+        stem: "No destaque da Aula 03, o termo hebraico Ga'avah (ligado ao orgulho e à autossuficiência) remete a:",
+        options: [
+          { key: 'A', text: '"Elevar-se" ou "inchar", na ilusão de conquistar algo por méritos próprios.' },
+          { key: 'B', text: '"Ficar de pé" ou "posicionar-se com firmeza".' },
+          { key: 'C', text: '"Mirar no alvo" ou "apontar a direção".' },
+          { key: 'D', text: '"Círculo" ou "ciclo que continua".' }
+        ],
+        answer: 'A',
+        explanation: "O destaque da Aula 03 (p. 19) ensina que Ga'avah vem de uma raiz que significa 'elevar-se' ou 'inchar', alertando contra a autossuficiência e a ilusão de mérito próprio."
+      },
+      {
+        id: 12,
+        module: 1,
+        lesson: 'Aula 04 — Libertação',
+        stem: 'Na Aula 04, qual é a diferença apresentada entre "opressão" e "possessão"?',
+        options: [
+          { key: 'A', text: 'A opressão ocorre apenas em não cristãos; a possessão ocorre apenas em cristãos.' },
+          { key: 'B', text: 'A opressão envolve ser sufocado ou pressionado sob forte ação diabólica sem necessariamente manifestar demônios; a possessão ocorre quando o espírito imundo possui o corpo.' },
+          { key: 'C', text: 'A possessão não envolve manifestações durante a ministração; a opressão sempre envolve possessão corporal.' },
+          { key: 'D', text: 'Não há diferença prática entre os dois termos segundo a apostila.' }
+        ],
+        answer: 'B',
+        explanation: 'Na Aula 04 (p. 20), opressão é comparada a ser sufocado ou imprensado sob forte ação maligna (nem sempre manifestando na ministração), enquanto possessão é quando o espírito imundo possui o corpo.'
+      },
+      {
+        id: 13,
+        module: 1,
+        lesson: 'Aula 04 — Libertação',
+        stem: 'Qual é a posição da apostila (Aula 04) sobre a "casa" ocupada pelo Espírito Santo e os cristãos?',
+        options: [
+          { key: 'A', text: 'Cristãos genuínos em Cristo estão livres de possessões diabólicas, mas podem sofrer sugestões e ataques mentais se não vigiarem e se posicionarem na verdade.' },
+          { key: 'B', text: 'Todo cristão pode ser possesso permanentemente se cometer um erro.' },
+          { key: 'C', text: 'Nenhum cristão jamais sofre opressão ou ataques de mentiras.' },
+          { key: 'D', text: 'A casa limpa pelo Espírito Santo nunca pode receber qualquer influência externa ou tentativa de visita inoportuna.' }
+        ],
+        answer: 'A',
+        explanation: 'Segundo a Aula 04 (pp. 21–22), alguém genuinamente em Cristo está livre de possessão diabólica pois é morada do Espírito Santo, mas não está livre de sugestões e opressões se aceitar mentiras.'
+      },
+      {
+        id: 14,
+        module: 1,
+        lesson: 'Aula 04 — Libertação',
+        stem: 'Segundo a Aula 04, qual dupla de termos hebraico/judaico diferencia "verdade posicional" e "verdade vivencial"?',
+        options: [
+          { key: 'A', text: 'Lev e Chofesh' },
+          { key: 'B', text: 'Makom (posição estabelecida) e Halakhah (caminhada prática diária)' },
+          { key: 'C', text: "Roeh e Nabi'" },
+          { key: 'D', text: 'Kanai e Chen' }
+        ],
+        answer: 'B',
+        explanation: 'O destaque da Aula 04 (p. 23) associa a verdade posicional a Makom ("lugar definido/posição estabelecida por Deus") e a verdade vivencial a Halakhah ("caminhada prática diária").'
+      },
+      {
+        id: 15,
+        module: 1,
+        lesson: 'Aula 04 — Libertação',
+        stem: 'Quais são exemplos citados na Aula 04 de "pecados ocultos (ou de estimação)"?',
+        options: [
+          { key: 'A', text: 'Jejum, oração secreta e leitura bíblica.' },
+          { key: 'B', text: 'Filmes pornográficos, relacionamentos sexuais ilícitos, sonegação de deveres civis, corrupção, ausência de perdão e detração.' },
+          { key: 'C', text: 'Dificuldades financeiras involuntárias e doenças físicas.' },
+          { key: 'D', text: 'Estudo teológico e participação em equipes ministeriais.' }
+        ],
+        answer: 'B',
+        explanation: 'A Aula 04 (p. 23) lista expressamente como exemplos clássicos de pecados ocultos/de estimação: filmes pornográficos, relacionamentos sexuais ilícitos, sonegação, corrupção, falta de perdão e detração.'
+      },
+
+      // MÓDULO II (16-25)
+      {
+        id: 16,
+        module: 2,
+        lesson: 'Aula 01 — Ética Cristã',
+        stem: 'Qual é o fundamento moral da ética cristã de acordo com a Aula 01?',
+        options: [
+          { key: 'A', text: 'As mudanças culturais de cada época e o consenso social.' },
+          { key: 'B', text: 'As Escrituras Sagradas, que tornam seus princípios bíblicos imutáveis e universais.' },
+          { key: 'C', text: 'As leis civis humanas, independentemente da revelação bíblica.' },
+          { key: 'D', text: 'A busca individual pelo prazer e pela autonomia absoluta.' }
+        ],
+        answer: 'B',
+        explanation: 'Conforme a Aula 01 do Módulo II (p. 31), o fundamento moral da ética cristã são as Escrituras Sagradas; por isso seus princípios são revelados por Deus, imutáveis e universais.'
+      },
+      {
+        id: 17,
+        module: 2,
+        lesson: 'Aula 01 — Ética Cristã',
+        stem: 'Na Aula 01, qual contraste é destacado entre Agostinho de Hipona e Tomás de Aquino sobre a ética?',
+        options: [
+          { key: 'A', text: 'Agostinho negava a graça de Deus; Tomás de Aquino afirmava que apenas a graça importa.' },
+          { key: 'B', text: 'Agostinho enfatizava a graça indispensável para transformar o caráter humano; Tomás de Aquino propôs modificações considerando que leis humanas também inibem o mal e moldam pessoas de boa índole.' },
+          { key: 'C', text: 'Ambos rejeitaram qualquer relação entre Deus e a moral humana.' },
+          { key: 'D', text: 'Tomás de Aquino iniciou a Reforma Protestante em 1517.' }
+        ],
+        answer: 'B',
+        explanation: 'A Aula 01 (p. 31) explica que Agostinho, em Cidade de Deus, destacou a graça indispensável para transformar o caráter, enquanto Tomás de Aquino sustentou que as leis humanas também podiam moldar pessoas de boa índole.'
+      },
+      {
+        id: 18,
+        module: 2,
+        lesson: 'Aula 01 — Ética Cristã',
+        stem: 'No destaque da Aula 01, a palavra hebraica Torah vem da raiz Yarah, que significa:',
+        options: [
+          { key: 'A', text: '"Castigar severamente" ou "impor fardos".' },
+          { key: 'B', text: '"Mirar no alvo" ou "apontar a direção".' },
+          { key: 'C', text: '"Esconder segredos" ou "selar pactos".' },
+          { key: 'D', text: '"Reunir multidões" ou "celebrar festas".' }
+        ],
+        answer: 'B',
+        explanation: 'O destaque da Aula 01 (p. 32) esclarece que Torah vem da raiz Yarah ("mirar no alvo" ou "apontar a direção"), mostrando o mapa para o ser humano viver sem errar o alvo (pecado).'
+      },
+      {
+        id: 19,
+        module: 2,
+        lesson: 'Aula 02 — O Decálogo',
+        stem: 'Na Aula 02, quem chamou os Dez Mandamentos de "a rocha da Ética Cristã" no século XV?',
+        options: [
+          { key: 'A', text: 'Agostinho de Hipona' },
+          { key: 'B', text: 'Jean de Gerson' },
+          { key: 'C', text: 'Marilena Chauí' },
+          { key: 'D', text: 'Mario Sérgio Cortella' }
+        ],
+        answer: 'B',
+        explanation: 'Conforme a Aula 02 (p. 33), no século XV o teólogo francês Jean de Gerson (1363–1429) chamou os Dez Mandamentos de "a rocha da Ética Cristã".'
+      },
+      {
+        id: 20,
+        module: 2,
+        lesson: 'Aula 02 — O Decálogo',
+        stem: 'Segundo a Aula 02, como se dividem os Dez Mandamentos em relação a Deus e ao próximo?',
+        options: [
+          { key: 'A', text: 'Os cinco primeiros tratam do próximo e os cinco últimos, de Deus.' },
+          { key: 'B', text: 'Os quatro primeiros tratam da relação e adoração a Deus, e os seis últimos referem-se à relação com o próximo.' },
+          { key: 'C', text: 'Todos tratam exclusivamente de rituais sacerdotais.' },
+          { key: 'D', text: 'Os seis primeiros tratam de leis civis e os quatro últimos, de jejum.' }
+        ],
+        answer: 'B',
+        explanation: 'A Aula 02 (p. 33) aponta que os quatro primeiros mandamentos tratam da relação e adoração do homem para com Deus, e os seis últimos referem-se à relação para com o próximo.'
+      },
+      {
+        id: 21,
+        module: 2,
+        lesson: 'Aula 02 — O Decálogo',
+        stem: 'No ensino de Jesus no Sermão da Montanha destacado na Aula 02, como ele aprofunda a ética em relação à ira e ao adultério?',
+        options: [
+          { key: 'A', text: 'Afirma que apenas o ato físico importa, isentando pensamentos e intenções.' },
+          { key: 'B', text: 'Mostra que a ira pode levar ao homicídio (violando o 6º mandamento) e que o adultério também está na intenção do coração e no olhar de luxúria (violando o 7º mandamento).' },
+          { key: 'C', text: 'Defende a vingança proporcional contra ofensas pessoais.' },
+          { key: 'D', text: 'Orienta fazer juramentos elaborados para provar honestidade.' }
+        ],
+        answer: 'B',
+        explanation: 'Na Aula 02 (p. 34), Jesus eleva o padrão ético acima da convenção externa: o pecado da ira precede o assassinato (6º mandamento) e o adultério começa no pensamento e nos olhos cheios de luxúria (7º mandamento).'
+      },
+      {
+        id: 22,
+        module: 2,
+        lesson: 'Aula 03 — Ética Cristã - Parte 2',
+        stem: 'Na Aula 03, com base em 1 Coríntios 10:1-10, quantos pecados cometidos pelos israelitas no deserto Paulo seleciona como advertência para a Igreja?',
+        options: [
+          { key: 'A', text: 'Três' },
+          { key: 'B', text: 'Quatro' },
+          { key: 'C', text: 'Cinco' },
+          { key: 'D', text: 'Sete' }
+        ],
+        answer: 'C',
+        explanation: 'A Aula 03 (pp. 36–38) detalha os cinco pecados selecionados por Paulo em 1 Coríntios 10:1-10: cobiçar coisas más, adorar ídolos, praticar imoralidade sexual, pôr Cristo à prova e murmurar/queixar-se.'
+      },
+      {
+        id: 23,
+        module: 2,
+        lesson: 'Aula 03 — Ética Cristã - Parte 2',
+        stem: 'De acordo com a Aula 03, o que envolveu a chamada "doutrina de Balaão" em relação a Israel?',
+        options: [
+          { key: 'A', text: 'A construção de um templo em Jerusalém antes do tempo.' },
+          { key: 'B', text: 'A tentativa de corromper moralmente os israelitas por meio de cultos pagãos e imoralidade sexual (como em Baal-Peor) após não poder amaldiçoá-los.' },
+          { key: 'C', text: 'A divisão do reino logo após a morte de Salomão.' },
+          { key: 'D', text: 'A proibição de comer maná no deserto.' }
+        ],
+        answer: 'B',
+        explanation: 'Conforme a Aula 03 (p. 37), impedido por Deus de amaldiçoar Israel, Balaão ensinou Balaque a corromper moralmente o povo por meio das mulheres moabitas, cultos a Baal-Peor e imoralidade sexual.'
+      },
+      {
+        id: 24,
+        module: 2,
+        lesson: 'Aula 04 — O Temor do Senhor',
+        stem: 'Na Aula 04, o que significa o "temor do Senhor" no livro de Provérbios?',
+        options: [
+          { key: 'A', text: 'Medo ou pavor que afasta o crente de Deus.' },
+          { key: 'B', text: 'Amor reverente a Deus, honrando sua grandeza, santidade e autoridade e submetendo-se a Ele em obediência.' },
+          { key: 'C', text: 'Cumprimento mecânico de sacrifícios sem mudança de caráter.' },
+          { key: 'D', text: 'Evitar qualquer correção ou conselho de outras pessoas.' }
+        ],
+        answer: 'B',
+        explanation: 'A Aula 04 (p. 39) define o temor do Senhor não como medo ou pavor, mas como amor reverente que honra a santidade, majestade e autoridade de Deus em obediência.'
+      },
+      {
+        id: 25,
+        module: 2,
+        lesson: 'Aula 04 — O Temor do Senhor',
+        stem: 'Quais qualidades da consciência são apresentadas na Aula 04 como aquelas que devem compor um viver ético saudável?',
+        options: [
+          { key: 'A', text: 'Consciência cauterizada, fraca e corrompida.' },
+          { key: 'B', text: 'Consciência boa, consciência limpa e consciência pura.' },
+          { key: 'C', text: 'Consciência indiferente, orgulhosa e isolada.' },
+          { key: 'D', text: 'Consciência relativista, impulsiva e defensiva.' }
+        ],
+        answer: 'B',
+        explanation: 'Na Aula 04 (p. 41), em contraste com a consciência fraca, cauterizada ou corrompida, aponta-se que a consciência boa (1 Tm 1:5), limpa (1 Tm 3:9) e pura (2 Tm 1:3) deve compor nosso viver ético.'
+      },
+
+      // MÓDULO III (26-36)
+      {
+        id: 26,
+        module: 3,
+        lesson: 'Aula 01 — Por que Estudar Esse Tema?',
+        stem: 'Segundo a Aula 01, como se forma a palavra "cosmovisão" e com qual filósofo iluminista o conceito surgiu?',
+        options: [
+          { key: 'A', text: 'Da junção de cosmos (mundo) e visão, tendo surgido com Immanuel Kant e se desenvolvido a partir do século XX.' },
+          { key: 'B', text: 'Do grego ethos e nomos, tendo surgido com Aristóteles no século IV a.C.' },
+          { key: 'C', text: 'Do hebraico Dor e Natzav, tendo surgido na Reforma Protestante.' },
+          { key: 'D', text: 'Do latim ratio e fides, tendo surgido no Iluminismo com René Descartes.' }
+        ],
+        answer: 'A',
+        explanation: 'A Aula 01 do Módulo III (p. 50) explica que "cosmovisão" une "cosmos" (mundo) e "visão", conceito surgido com Immanuel Kant e desenvolvido a partir do século XX.'
+      },
+      {
+        id: 27,
+        module: 3,
+        lesson: 'Aula 01 — Por que Estudar Esse Tema?',
+        stem: 'Na comparação apresentada na Aula 01 sobre "Por que o ser humano existe?", como respondem Ateísmo, Panteísmo e Teísmo?',
+        options: [
+          { key: 'A', text: 'Ateísmo: criação especial; Panteísmo: fruto do acaso; Teísmo: particularização divina.' },
+          { key: 'B', text: 'Ateísmo: fruto do acaso num universo fechado; Panteísmo: particularização divina como todo mundo finito; Teísmo: criação especial distinta da criação não pessoal.' },
+          { key: 'C', text: 'Ateísmo: particularização divina; Panteísmo: fruto do acaso; Teísmo: produto de evolução sem propósito.' },
+          { key: 'D', text: 'Todas respondem que o ser humano é produto exclusivo de contratos sociais.' }
+        ],
+        answer: 'B',
+        explanation: 'Conforme o quadro da Aula 01 (p. 51): Ateísmo vê o homem como acaso num universo fechado; Panteísmo como particularização divina; e Teísmo como criação especial distinta da criação não pessoal.'
+      },
+      {
+        id: 28,
+        module: 3,
+        lesson: 'Aula 01 / 02 — Cosmovisão Bíblica',
+        stem: 'Quais são os três pontos centrais que ancoram a cosmovisão bíblica na apostila?',
+        options: [
+          { key: 'A', text: 'Lei, tradição e ritual.' },
+          { key: 'B', text: 'Criação, Queda e Redenção.' },
+          { key: 'C', text: 'Evangelismo, prosperidade e autoridade.' },
+          { key: 'D', text: 'História, filosofia e ciência.' }
+        ],
+        answer: 'B',
+        explanation: 'Na página 52, afirma-se explicitamente que a cosmovisão bíblica está ancorada em três pontos: Criação, Queda e Redenção.'
+      },
+      {
+        id: 29,
+        module: 3,
+        lesson: 'Aula 01 / 02 — Cosmovisão Bíblica',
+        stem: 'No destaque da página 52, o que significa a palavra hebraica Dor (geração)?',
+        options: [
+          { key: 'A', text: 'Uma ruptura definitiva entre pais e filhos.' },
+          { key: 'B', text: 'Um "círculo" ou ciclo contínuo que mantém o testemunho e a instrução divina vivos de geração em geração.' },
+          { key: 'C', text: 'Uma lei cerimonial temporária.' },
+          { key: 'D', text: 'Um julgamento final imediato.' }
+        ],
+        answer: 'B',
+        explanation: 'O destaque (p. 52) mostra que Dor tem a ver com um "círculo" ou ciclo contínuo para que o testemunho e a instrução divina permaneçam vivos de pais para filhos.'
+      },
+      {
+        id: 30,
+        module: 3,
+        lesson: 'Aula 01 / 02 — Cosmovisão Bíblica',
+        stem: 'Como a apostila explica a relação entre "criação" e "cultura" (citando Andrew Sandlin)?',
+        options: [
+          { key: 'A', text: 'Criação é tudo o que saiu das mãos de Deus; cultura é tudo o que o ser humano produz a partir da criação de Deus, devendo servir ao propósito de glorificá-lo sem quebrar princípios.' },
+          { key: 'B', text: 'Criação e cultura são sinônimos exatos sem diferença de origem.' },
+          { key: 'C', text: 'Cultura é superior aos princípios divinos e pode anulá-los quando houver contextualização.' },
+          { key: 'D', text: 'O cristão não deve produzir cultura, apenas repetir modelos litúrgicos antigos.' }
+        ],
+        answer: 'A',
+        explanation: 'Na página 53 (exemplo: "Limão é criação, limonada é cultura"), explica-se que cultura é o que o homem produz a partir da criação de Deus, devendo glorificá-lo sem quebrar princípios.'
+      },
+      {
+        id: 31,
+        module: 3,
+        lesson: 'Aula 01 / 02 — Cosmovisão Bíblica',
+        stem: 'No destaque da página 54, qual palavra hebraica significa "ficar de pé" ou "posicionar-se com firmeza", em oposição à neutralidade diante da verdade?',
+        options: [
+          { key: 'A', text: 'Natzav' },
+          { key: 'B', text: 'Lev' },
+          { key: 'C', text: 'Yarah' },
+          { key: 'D', text: "Ga'avah" }
+        ],
+        answer: 'A',
+        explanation: 'O destaque (p. 54) apresenta o termo hebraico Natzav ("ficar de pé" ou "posicionar-se com firmeza"), alertando que ficar em cima do muro no ceticismo não é neutralidade, mas omissão.'
+      },
+      {
+        id: 32,
+        module: 3,
+        lesson: 'Aula 01 / 02 — Cosmovisão Bíblica',
+        stem: 'Sobre o uso de tecnologia, redes sociais e inteligência artificial, qual é o alerta da apostila?',
+        options: [
+          { key: 'A', text: 'A tecnologia é intrinsecamente pecaminosa e deve ser totalmente rejeitada pelo cristão.' },
+          { key: 'B', text: 'Terceirizar a fonte de inspiração ou deixar-se guiar passivamente por algoritmos e pressa pode reduzir o tempo de reflexão, devoção e dependência do Espírito Santo.' },
+          { key: 'C', text: 'A inteligência artificial substitui a necessidade de meditação bíblica e comunhão.' },
+          { key: 'D', text: 'Redes sociais não exercem influência na formação da cosmovisão.' }
+        ],
+        answer: 'B',
+        explanation: 'Nas páginas 54–55 ("Cybercultura", "O perigo da indução" e "Síndrome do pensamento acelerado"), adverte-se contra terceirizar a inspiração e perder profundidade reflexiva e devoção.'
+      },
+      {
+        id: 33,
+        module: 3,
+        lesson: 'Aula 02 — Cosmovisão Bíblica',
+        stem: 'Na Aula 02, o que ilustram as pesquisas mencionadas (como o estudo de terapia cognitivo-comportamental do Hospital McLean e o estudo coronariano de Randolph Byrd)?',
+        options: [
+          { key: 'A', text: 'Que a fé anula completamente a necessidade de medicina e tratamento.' },
+          { key: 'B', text: 'Que existem estudos científicos observando benefícios associados à fé/oração, embora a fé bíblica não se reduza a testes laboratoriais.' },
+          { key: 'C', text: 'Que apenas pacientes ateus apresentam recuperação rápida.' },
+          { key: 'D', text: 'Que o sofrimento humano não existe para quem tem fé.' }
+        ],
+        answer: 'B',
+        explanation: 'Na Aula 02 (p. 57), os estudos do Hospital McLean e do cardiologista Randolph Byrd (ramo chamado "Neuroteologia") mostram os efeitos positivos produzidos pela fé e pela oração na saúde.'
+      },
+      {
+        id: 34,
+        module: 3,
+        lesson: 'Aula 03 — Cosmovisão Cristã',
+        stem: 'Na Aula 03, o que significa "jogar fora o filho da escrava" a partir da alegoria de Gálatas 4:24-31?',
+        options: [
+          { key: 'A', text: 'Rejeitar a graça e voltar à escravidão da lei.' },
+          { key: 'B', text: 'Abandonar o legalismo, a centralidade na força humana, o peso de rituais para merecer a Deus e a mentalidade de servidão, vivendo na liberdade conquistada em Cristo.' },
+          { key: 'C', text: 'Desprezar o Antigo Testamento por completo.' },
+          { key: 'D', text: 'Viver na libertinagem usando a graça como desculpa para pecar.' }
+        ],
+        answer: 'B',
+        explanation: 'Conforme a Aula 03 (p. 63), jogar fora o filho da escrava significa abandonar o legalismo religioso, o esforço próprio como centro e a mentalidade de servidão, permanecendo firme na graça e liberdade em Cristo.'
+      },
+      {
+        id: 35,
+        module: 3,
+        lesson: 'Aula 04 — Sexualidade',
+        stem: 'Na Aula 04, quais são os princípios irrefutáveis apontados sobre sexualidade na cosmovisão bíblica cristã?',
+        options: [
+          { key: 'A', text: 'Deus criou dois gêneros (homem e mulher) e estabeleceu a sexualidade no contexto do casamento heterossexual, sendo a impureza sexual (porneia) qualquer relação fora do casamento.' },
+          { key: 'B', text: 'A sexualidade é definida exclusivamente por normas culturais variáveis e não possui referência bíblica.' },
+          { key: 'C', text: 'A Bíblia só trata da sexualidade no Antigo Testamento, sem aplicação na Nova Aliança.' },
+          { key: 'D', text: 'O sexo só é aprovado exclusivamente para reprodução e não tem relação com a aliança do casamento.' }
+        ],
+        answer: 'A',
+        explanation: 'A Aula 04 (pp. 65–66) estabelece com base em Gênesis 1:27-28, Gênesis 2:24 e Efésios 5:31-33 que Deus criou homem e mulher e instituiu a sexualidade dentro do casamento heterossexual.'
+      },
+      {
+        id: 36,
+        module: 3,
+        lesson: 'Aula 04 — Sexualidade',
+        stem: 'Sobre o cuidado com a natureza na Aula 04, qual postura a apostila combate?',
+        options: [
+          { key: 'A', text: 'A responsabilidade de cuidar e administrar a criação de Deus.' },
+          { key: 'B', text: 'A atitude passiva resumida na frase "eu não maltrato, mas também não cuido", defendendo ações propositivas para honrar a criação.' },
+          { key: 'C', text: 'O respeito aos animais e o descanso da terra previsto nas Escrituras.' },
+          { key: 'D', text: 'O uso de imagens da natureza por Jesus para ensinar princípios.' }
+        ],
+        answer: 'B',
+        explanation: 'Na seção "O cristão e a natureza" (pp. 70–71), critica-se a passividade de "não maltratar, mas também não cuidar", ensinando que honrar a criação de Deus é missão ativa do corpo de Cristo.'
+      },
+
+      // MÓDULO IV (37-46)
+      {
+        id: 37,
+        module: 4,
+        lesson: 'Aula 01 — O Significado da Palavra Profeta',
+        stem: 'Na Aula 01, quais são os dois termos hebraicos destacados para "profeta" e o que cada um enfatiza?',
+        options: [
+          { key: 'A', text: 'Roeh ("vidente", ligado à visão/percepção espiritual) e Nabi\' ("aquele que fala"/porta-voz, ligado a anunciar ou jorrar a palavra de Deus).' },
+          { key: 'B', text: 'Makom (posição) e Halakhah (caminhada).' },
+          { key: 'C', text: 'Natzav (firmeza) e Dor (geração).' },
+          { key: 'D', text: "Ga'avah (orgulho) e Yarah (alvo)." }
+        ],
+        answer: 'A',
+        explanation: 'A Aula 01 do Módulo IV (p. 78) apresenta Roeh ("vidente" — o aspecto receptivo de ver) e Nabi\' ("aquele que fala/porta-voz" que borbulha/jorra as palavras de Deus — o aspecto comunicativo).'
+      },
+      {
+        id: 38,
+        module: 4,
+        lesson: 'Aula 01 — O Significado da Palavra Profeta',
+        stem: 'Segundo a Aula 01, qual é o resultado final ou propósito maior de qualquer ação do ministério profético?',
+        options: [
+          { key: 'A', text: 'Prever curiosidades isoladas sem relação com o plano de Deus.' },
+          { key: 'B', text: 'Trazer uma visão sobrenatural de destino, consumação e esperança alinhada ao propósito eterno e ao plano do Reino de Deus.' },
+          { key: 'C', text: 'Agradar multidões falando apenas o que elas desejam ouvir.' },
+          { key: 'D', text: 'Substituir a leitura das Escrituras por experiências subjetivas.' }
+        ],
+        answer: 'B',
+        explanation: 'Conforme a Aula 01 (pp. 79–80), nada pode ser considerado genuinamente profético se não trouxer uma visão sobrenatural de destino, consumação e esperança alinhada ao plano eterno de Deus (Pv 29:18).'
+      },
+      {
+        id: 39,
+        module: 4,
+        lesson: 'Aula 02 — Temor de Deus, Não dos Homens',
+        stem: 'De acordo com a Aula 02, qual é o fundamento ou essência mais importante do chamado do profeta?',
+        options: [
+          { key: 'A', text: 'Acumular títulos e reconhecimento entre os homens.' },
+          { key: 'B', text: 'Ser, em tempo integral, amigo de Deus, a quem o Senhor confia seus segredos e propósitos.' },
+          { key: 'C', text: 'Falar sempre de modo duro para gerar temor nos ouvintes.' },
+          { key: 'D', text: 'Atuar de forma isolada, sem submissão ao corpo.' }
+        ],
+        answer: 'B',
+        explanation: 'A Aula 02 (p. 81) abre afirmando que a essência do ofício profético é ser, em tempo integral, amigo de Deus, a quem Ele revela seus segredos (Amós 3:7; Salmos 25:14).'
+      },
+      {
+        id: 40,
+        module: 4,
+        lesson: 'Aula 02 — Temor de Deus, Não dos Homens',
+        stem: 'Na Aula 02, o que caracteriza um falso profeta no exemplo de Balaão?',
+        options: [
+          { key: 'A', text: 'Errar uma previsão climática por falta de experiência.' },
+          { key: 'B', text: 'A intenção do coração e a motivação corrompida (como buscar lucro, favores, reconhecimento ou interesses próprios em vez da fidelidade a Deus).' },
+          { key: 'C', text: 'Alertar contra pecados ou desvios de rota.' },
+          { key: 'D', text: 'Interceder pelo povo diante de Deus.' }
+        ],
+        answer: 'B',
+        explanation: 'A Aula 02 (pp. 82–83) mostra que Balaão não errou palavras proféticas, mas é falso profeta pela intenção corrompida do coração, negociando seu dom por dinheiro, favores e interesses próprios.'
+      },
+      {
+        id: 41,
+        module: 4,
+        lesson: 'Aula 02 — Temor de Deus, Não dos Homens',
+        stem: 'Quais são os dois papéis principais do profeta descritos como "membro de um corpo" na Aula 02?',
+        options: [
+          { key: 'A', text: 'Juiz e administrador financeiro' },
+          { key: 'B', text: 'Mensageiro e intercessor' },
+          { key: 'C', text: 'Evangelista e mestre de leis civis' },
+          { key: 'D', text: 'Historiador e poeta' }
+        ],
+        answer: 'B',
+        explanation: 'Comparando o profeta ao sistema nervoso do corpo (p. 82), a Aula 02 ensina que ele exerce dois papéis: mensageiro (levando sinais da cabeça ao corpo) e intercessor (clamando por misericórdia).'
+      },
+      {
+        id: 42,
+        module: 4,
+        lesson: 'Aula 02 — Temor de Deus, Não dos Homens',
+        stem: 'Qual alerta a Aula 02 faz sobre a rebeldia e a insubordinação (citando 1 Samuel 15:23)?',
+        options: [
+          { key: 'A', text: 'Que a rebeldia é inofensiva quando o profeta diz que obedece apenas a Deus.' },
+          { key: 'B', text: 'Que a rebelião é como o pecado de adivinhação/feitiçaria e a obstinação/insubordinação é como a iniquidade de idolatria.' },
+          { key: 'C', text: 'Que o profeta não precisa guardar o coração contra rejeições.' },
+          { key: 'D', text: 'Que a submissão ao corpo anula a dependência de Deus.' }
+        ],
+        answer: 'B',
+        explanation: 'Na seção "Cuidados Importantes" (p. 83), cita-se 1 Samuel 15:23 para alertar que o profeta deve andar em família/corpo e guardar o coração contra a rebeldia e a insubordinação.'
+      },
+      {
+        id: 43,
+        module: 4,
+        lesson: 'Aula 03 — Precisamos do Ministério Profético?',
+        stem: 'Na Aula 03, com base em Efésios 4:11-14, qual é o propósito dos cinco dons ministeriais?',
+        options: [
+          { key: 'A', text: 'Criar hierarquias de poder entre líderes e membros.' },
+          { key: 'B', text: 'Preparar os santos para a obra do ministério e edificar o corpo de Cristo até a unidade da fé, maturidade e plenitude de Cristo, para que não sejam agitados por ventos de doutrina.' },
+          { key: 'C', text: 'Substituir a atuação do Espírito Santo na igreja local.' },
+          { key: 'D', text: 'Restringir a escuta da voz de Deus apenas aos líderes.' }
+        ],
+        answer: 'B',
+        explanation: 'Conforme a Aula 03 (p. 85), os cinco dons ministeriais funcionam como "treinadores" dados para aperfeiçoar os santos e edificar o corpo de Cristo até a maturidade e unidade da fé.'
+      },
+      {
+        id: 44,
+        module: 4,
+        lesson: 'Aula 03 — Precisamos do Ministério Profético?',
+        stem: 'No destaque da Aula 03, o que significa a palavra hebraica Chen (graça)?',
+        options: [
+          { key: 'A', text: 'Mérito conquistado por esforço próprio.' },
+          { key: 'B', text: '"Favor imerecido" ou "inclinar-se para alcançar alguém", enxergando potencial de transformação além do passado.' },
+          { key: 'C', text: 'Cumprimento rigoroso de rituais.' },
+          { key: 'D', text: 'Julgamento severo contra os fracos.' }
+        ],
+        answer: 'B',
+        explanation: 'O destaque da Aula 03 (p. 87) ensina que Chen significa "favor imerecido" ou "inclinar-se para alcançar alguém", como ocorreu na transformação de Saulo de Tarso no Apóstolo Paulo.'
+      },
+      {
+        id: 45,
+        module: 4,
+        lesson: 'Aula 04 — Que É o Dom da Profecia?',
+        stem: 'Na Aula 04, quais são os três propósitos do dom da profecia segundo 1 Coríntios 14:3?',
+        options: [
+          { key: 'A', text: 'Condenar, expor segredos passados e prever datas.' },
+          { key: 'B', text: 'Edificar, encorajar/exortar e consolar.' },
+          { key: 'C', text: 'Legislar, julgar e administrar.' },
+          { key: 'D', text: 'Substituir a oração, o jejum e o louvor.' }
+        ],
+        answer: 'B',
+        explanation: 'De acordo com 1 Coríntios 14:3 e a Aula 04 (p. 88), a manifestação do dom da profecia visa edificar (construir), exortar/encorajar (convidar a se aproximar) e consolar (animar).'
+      },
+      {
+        id: 46,
+        module: 4,
+        lesson: 'Aula 04 — Que É o Dom da Profecia?',
+        stem: 'De acordo com a Aula 04, profecias na aliança vigente devem ser consideradas infalíveis e isentas de julgamento?',
+        options: [
+          { key: 'A', text: 'Sim, toda palavra dita com "eu profetizo" é infalível.' },
+          { key: 'B', text: 'Não; Paulo instrui a julgar as profecias, pois no processo de receber, interpretar e aplicar a revelação, o crente pode errar.' },
+          { key: 'C', text: 'Sim, apenas quando ditas por pastores.' },
+          { key: 'D', text: 'Não, porque o dom da profecia cessou no primeiro século.' }
+        ],
+        answer: 'B',
+        explanation: 'A Aula 04 (p. 88) destaca com base em 1 Coríntios 14:29,32 que devemos julgar as profecias não bíblicas, pois o crente recebe, interpreta e aplica a mensagem e pode falhar nesse processo.'
+      },
+
+      // MÓDULO V (47-55)
+      {
+        id: 47,
+        module: 5,
+        lesson: 'Módulo V — Panorama Histórico do Novo Testamento',
+        stem: 'Na seção histórica do módulo (1.1), como são caracterizadas as três principais influências culturais do período greco-romano em que Jesus viveu?',
+        options: [
+          { key: 'A', text: 'Grega: voltada ao poder mental/intelectualidade e conjecturas teóricas; Hebraica: ancorada no passado e nas tradições; Romana: voltada ao pragmatismo, presente e força.' },
+          { key: 'B', text: 'Grega: voltada ao pragmatismo; Hebraica: voltada à filosofia especulativa; Romana: voltada apenas às tradições orais.' },
+          { key: 'C', text: 'Grega: focada em sacrifícios no templo; Hebraica: focada em expansão militar; Romana: focada em misticismo oriental.' },
+          { key: 'D', text: 'Todas eram idênticas em valores e práticas.' }
+        ],
+        answer: 'A',
+        explanation: 'No item 1.1 (p. 96), a apostila contrasta: cultura Grega (intelectualidade e teoria sobre o futuro), Hebraica (ancorada no passado e tradições) e Romana (pragmatismo, presente e força).'
+      },
+      {
+        id: 48,
+        module: 5,
+        lesson: 'Módulo V — Estrutura Econômica e Impostos',
+        stem: 'Sobre a estrutura econômica e os impostos no tempo de Jesus, o que afirma a apostila?',
+        options: [
+          { key: 'A', text: 'Não havia cobrança de impostos romanos ou religiosos na Judeia.' },
+          { key: 'B', text: 'Existiam impostos romanos (diretos, como o de terra pago in natura e o pessoal; e indiretos, como alfândegas e barreiras) e tributos judaicos, como o imposto do templo e o primeiro dízimo.' },
+          { key: 'C', text: 'Apenas os escravos pagavam impostos.' },
+          { key: 'D', text: 'As moedas não precisavam ser pesadas pelos banqueiros.' }
+        ],
+        answer: 'B',
+        explanation: 'Nas páginas 97–98, descrevem-se os impostos romanos diretos (terra e pessoal) e indiretos (alfândega/barreiras) somados aos tributos judaicos, como o imposto do templo e o dízimo.'
+      },
+      {
+        id: 49,
+        module: 5,
+        lesson: 'Módulo V — Religião e Festas Judaicas',
+        stem: 'Qual era a principal característica da festa judaica de Yom Kippur (Grande Dia da Expiação) descrita na seção de Religião?',
+        options: [
+          { key: 'A', text: 'Celebrada na primavera para lembrar a saída do Egito com pães ázimos.' },
+          { key: 'B', text: 'Celebrada cinco dias antes da Festa das Tendas, com jejum rigoroso, sacrifícios pelo sumo sacerdote (touro e bode) e o envio do bode expiatório ao deserto.' },
+          { key: 'C', text: 'Celebrada em fevereiro/março para lembrar o livro de Ester.' },
+          { key: 'D', text: 'Durava oito dias no fim de dezembro para consagrar o templo.' }
+        ],
+        answer: 'B',
+        explanation: 'Conforme a página 99, o Yom Kippur ocorria 5 dias antes da Festa das Tendas, com jejum rigoroso, entrada única anual do sumo sacerdote no Santo dos Santos e envio do bode expiatório ao deserto.'
+      },
+      {
+        id: 50,
+        module: 5,
+        lesson: 'Módulo V — Grupos Religiosos e Políticos',
+        stem: 'Qual grupo religioso judaico do século I NÃO acreditava em anjos, demônios nem na ressurreição dos mortos, valorizando a escrita em detrimento da tradição oral?',
+        options: [
+          { key: 'A', text: 'Fariseus' },
+          { key: 'B', text: 'Saduceus' },
+          { key: 'C', text: 'Zelotes' },
+          { key: 'D', text: 'Essênios' }
+        ],
+        answer: 'B',
+        explanation: 'No item 2.1 (p. 100), os Saduceus são caracterizados por interpretar a lei ao pé da letra sem valorizar a tradição oral e por não crer em anjos, demônios nem ressurreição dos mortos.'
+      },
+      {
+        id: 51,
+        module: 5,
+        lesson: 'Módulo V — Grupos Religiosos e Políticos',
+        stem: 'Qual era o distintivo dos Zelotes e dos Essênios segundo a apostila?',
+        options: [
+          { key: 'A', text: 'Zelotes defendiam luta armada contra Roma e recusavam chamar o imperador de kyrios; Essênios viviam de forma mais reclusa e comunitária, com forte rigor e celibato.' },
+          { key: 'B', text: 'Zelotes viviam em mosteiros isolados sem contato político; Essênios lideravam revoltas armadas.' },
+          { key: 'C', text: 'Ambos eram grupos políticos pró-Roma ligados a Herodes.' },
+          { key: 'D', text: 'Nenhum dos dois se diferenciava dos saduceus.' }
+        ],
+        answer: 'A',
+        explanation: 'Nos itens 2.3 e 2.4 (pp. 101–102), Zelotes (Kanai) defendiam o combate armado contra Roma e recusavam chamar César de kyrios, enquanto os Essênios viviam reclusos, celibatários e com elevado rigor.'
+      },
+      {
+        id: 52,
+        module: 5,
+        lesson: 'Módulo V — Os Quatro Evangelhos',
+        stem: 'Como o material apresenta a ênfase de cada um dos quatro Evangelhos (itens 3.1 a 3.4)?',
+        options: [
+          { key: 'A', text: 'Mateus conecta Antiga e Nova Aliança para judeus; Marcos destaca Jesus como realizador de prodígios/ação para romanos; Lucas apresenta Jesus como "Filho do homem" para gregos; João apresenta Jesus como "Filho de Deus" e o Messias para a igreja.' },
+          { key: 'B', text: 'Todos têm exatamente o mesmo público e a mesma ênfase literária.' },
+          { key: 'C', text: 'Marcos é o único evangelho sinótico.' },
+          { key: 'D', text: 'João foi escrito por um médico grego para o imperador romano.' }
+        ],
+        answer: 'A',
+        explanation: 'Na página 103: Mateus (judeus, conexão entre alianças), Marcos (romanos, evangelho de ação/prodígios), Lucas (gregos, Jesus como Filho do Homem) e João (igreja, Jesus como Filho de Deus).'
+      },
+      {
+        id: 53,
+        module: 5,
+        lesson: 'Módulo V — Sinopse das Epístolas',
+        stem: 'Qual é a mensagem central apontada para 1 e 2 Tessalonicenses e quais são as palavras-chave de Efésios?',
+        options: [
+          { key: 'A', text: 'Tessalonicenses: viver o dia a dia normalmente como se Cristo demorasse 100 anos e praticar o cristianismo intensamente como se voltasse em 1 minuto; Efésios: palavras-chave "Nele", "andar" e "permanecer".' },
+          { key: 'B', text: 'Tessalonicenses: justificação pela fé; Efésios: correção de heresias em Creta.' },
+          { key: 'C', text: 'Tessalonicenses: o caso de Onésimo; Efésios: a segunda vinda em 70 d.C.' },
+          { key: 'D', text: 'Tessalonicenses: o ministério do sumo sacerdote; Efésios: o retorno de Judas.' }
+        ],
+        answer: 'A',
+        explanation: 'Conforme os itens 5.5 e 5.8 (pp. 104–105), Efésios gira em torno de "Nele", "andar" e "permanecer", e Tessalonicenses equilibra rotina responsável com vigilância pela volta de Cristo.'
+      },
+      {
+        id: 54,
+        module: 5,
+        lesson: 'Módulo V — Sinopse das Epístolas',
+        stem: 'Na sinopse das cartas do Novo Testamento, o que caracteriza Gálatas, Tiago e 1 João?',
+        options: [
+          { key: 'A', text: 'Gálatas combate o legalismo dos judaizantes em defesa da liberdade cristã; Tiago enfatiza o cristianismo prático (obras como consequência da fé); 1 João combate o gnosticismo e enfatiza discernir a verdade e nela permanecer.' },
+          { key: 'B', text: 'Gálatas trata da escravidão de Onésimo; Tiago defende a salvação pelas obras da lei; 1 João é uma carta pastoral a Timóteo.' },
+          { key: 'C', text: 'Todas as três foram escritas por Pedro em Babilônia.' },
+          { key: 'D', text: 'Nenhuma delas trata de falsos ensinos ou prática cristã.' }
+        ],
+        answer: 'A',
+        explanation: 'Nos itens 5.4, 5.12 e 5.14 (pp. 104, 106–107): Gálatas é o hino da liberdade cristã contra o legalismo; Tiago mostra obras como fruto da fé; e 1 João combate o gnosticismo.'
+      },
+      {
+        id: 55,
+        module: 5,
+        lesson: 'Módulo V — Fundamentos da Fé Cristã',
+        stem: 'Na seção sobre fundamentos da fé cristã (itens 6 a 8), o que significa "justificação" e como se diferencia "novo nascimento/regeneração" de "santificação"?',
+        options: [
+          { key: 'A', text: 'Justificação remove a culpa diante da lei e imputa a justiça de Cristo (mantendo Deus justo e justificador); regeneração é o milagre instantâneo ao crer, enquanto santificação é o processo progressivo de aperfeiçoamento do caráter/mente renovada.' },
+          { key: 'B', text: 'Justificação e santificação são a mesma coisa e ocorrem apenas na glorificação.' },
+          { key: 'C', text: 'Regeneração é um processo lento conquistado por boas obras.' },
+          { key: 'D', text: 'Justificação anula a lei sem pagar o preço da culpa.' }
+        ],
+        answer: 'A',
+        explanation: 'Nas páginas 111–114: a justificação muda a posição legal diante de Deus; o novo nascimento/regeneração é um milagre instantâneo; e a santificação é o processo progressivo de aperfeiçoamento ("lado prático da mente renovada").'
+      },
+
+      // MÓDULO VI (56-65)
+      {
+        id: 56,
+        module: 6,
+        lesson: 'Aula 01 — Panorama Geral e Interpretação',
+        stem: 'O que significa o termo Escathos e qual é a motivação principal apontada na Aula 01 para o livro do Apocalipse?',
+        options: [
+          { key: 'A', text: 'Escathos significa "última" ou "últimas coisas"; o livro traz advertências contra males nas igrejas, estímulo ao avivamento e a certeza da vitória final em Jesus.' },
+          { key: 'B', text: 'Escathos significa "história antiga"; o livro foi escrito apenas para descrever eventos do ano 30 d.C.' },
+          { key: 'C', text: 'Escathos significa "milênio literal"; o livro não contém advertências às igrejas.' },
+          { key: 'D', text: 'Escathos significa "juízo final"; o livro ignora o Antigo Testamento.' }
+        ],
+        answer: 'A',
+        explanation: 'Conforme a Aula 01 do Módulo VI (pp. 120–121), Escathos significa "última/últimas coisas" e a motivação do Apocalipse envolve advertência contra males nas igrejas, estímulo ao avivamento e triunfo final de Cristo.'
+      },
+      {
+        id: 57,
+        module: 6,
+        lesson: 'Aula 01 — Panorama Geral e Interpretação',
+        stem: 'Quais são os quatro principais sistemas de interpretação do Apocalipse resumidos na Aula 01?',
+        options: [
+          { key: 'A', text: 'Futurista, histórico, preterista e simbólico (idealista/espiritualista).' },
+          { key: 'B', text: 'Dispensacionalista, católico, ortodoxo e gnóstico.' },
+          { key: 'C', text: 'Literalista, místico, apócrifo e histórico-crítico.' },
+          { key: 'D', text: 'Pré-milenista, pós-milenista, amilenista e universalista.' }
+        ],
+        answer: 'A',
+        explanation: 'A Aula 01 (p. 120) lista os quatro sistemas principais: Futurista, Histórico, Preterista e Simbólico (também chamado de idealista ou espiritualista).'
+      },
+      {
+        id: 58,
+        module: 6,
+        lesson: 'Aula 01 — Panorama Geral e Interpretação',
+        stem: 'Na Aula 01, qual é a posição adotada pela apostila sobre a leitura do Apocalipse e o contexto histórico de sua escrita?',
+        options: [
+          { key: 'A', text: 'Lê o livro em parte literal e parte simbólica, recorrendo ao restante da Bíblia (especialmente o Antigo Testamento), situado no contexto de pressão do culto ao imperador (por volta do fim do reinado de Domiciano, ~96 d.C.).' },
+          { key: 'B', text: 'Lê o livro de forma exclusivamente literal sem símbolos.' },
+          { key: 'C', text: 'Afirma que o livro foi escrito em 1517 durante a Reforma.' },
+          { key: 'D', text: 'Proíbe a interpretação numérica ou simbólica.' }
+        ],
+        answer: 'A',
+        explanation: 'Na Aula 01 (pp. 120–122), entende-se o texto como em parte literal e em parte simbólico (com mais de 300 simbolismos), escrito por volta de 96 d.C. sob Domiciano, quando o culto ao imperador era imposto.'
+      },
+      {
+        id: 59,
+        module: 6,
+        lesson: 'Aula 02 — O Cristo Glorificado',
+        stem: 'Na Aula 02, o que simbolizam os elementos da visão do Cristo glorificado em Apocalipse 1?',
+        options: [
+          { key: 'A', text: 'Vestes talares: alta justiça/juízo; cabelos brancos: sabedoria; olhos como chama de fogo: ver além das aparências; pés como bronze polido: julgamento; espada de dois gumes da boca: decretos de Deus; rosto como o Sol: iluminação/justiça.' },
+          { key: 'B', text: 'Vestes talares: derrota; cabelos brancos: fraqueza; pés de bronze: medo; rosto como o Sol: escuridão.' },
+          { key: 'C', text: 'Sete candelabros: sete anjos; sete estrelas: sete cidades.' },
+          { key: 'D', text: 'Nenhum dos elementos possui significado simbólico.' }
+        ],
+        answer: 'A',
+        explanation: 'A Aula 02 (p. 123) detalha cada símbolo da visão de João em Apocalipse 1, além de lembrar que os sete candelabros são as sete igrejas e as sete estrelas são os sete pastores.'
+      },
+      {
+        id: 60,
+        module: 6,
+        lesson: 'Aula 03 — Questões Simbólicas',
+        stem: 'Na Aula 03, o que representam os Vinte e Quatro Anciãos, o Leão de Judá e o Cordeiro com sete chifres e sete olhos?',
+        options: [
+          { key: 'A', text: 'Vinte e quatro anciãos: 24 reis pagãos; Leão: Satanás; Cordeiro: o falso profeta.' },
+          { key: 'B', text: 'Vinte e quatro anciãos: as 12 tribos de Israel e os 12 apóstolos (a igreja de todos os tempos); Leão de Judá e Cordeiro: Jesus Cristo (sendo os sete chifres perfeição/poder perfeito e os sete olhos a plenitude do Espírito).' },
+          { key: 'C', text: 'Vinte e quatro anciãos: sete igrejas; Leão: o dragão; Cordeiro: os 144.000.' },
+          { key: 'D', text: 'Todos simbolizam apenas eventos políticos romanos.' }
+        ],
+        answer: 'B',
+        explanation: 'Conforme a Aula 03 (p. 125), os 24 anciãos unem as 12 tribos e os 12 apóstolos (igreja de todos os tempos), e tanto o Leão de Judá quanto o Cordeiro representam Jesus Cristo.'
+      },
+      {
+        id: 61,
+        module: 6,
+        lesson: 'Aula 03 — Questões Simbólicas',
+        stem: 'Sobre os quatro cavalos dos selos e as trombetas na Aula 03, o que aponta o material?',
+        options: [
+          { key: 'A', text: 'Cavalo branco: evangelização; vermelho: perseguição/tribulação; preto: perseguição econômica/escassez e injustiça; amarelo: morte e inferno; e as trombetas funcionam como chamados ao arrependimento e advertências antes do juízo final.' },
+          { key: 'B', text: 'Cavalo branco: o anticristo; preto: abundância econômica; e todas as trombetas significam o fim do mundo imediato sem chance de arrependimento.' },
+          { key: 'C', text: 'Os cavalos representam apenas animais literais sem simbolismo.' },
+          { key: 'D', text: 'A sétima trombeta representa o início da tribulação para a igreja.' }
+        ],
+        answer: 'A',
+        explanation: 'Na Aula 03 (pp. 125–126), os cavalos simbolizam evangelização (branco), perseguição (vermelho), escassez/injustiça econômica (preto) e morte/inferno (amarelo), enquanto as trombetas chamam ao arrependimento antes do juízo.'
+      },
+      {
+        id: 62,
+        module: 6,
+        lesson: 'Aula 04 — As Duas Testemunhas',
+        stem: 'Na Aula 04, o que representam as Duas Testemunhas e a Besta (Apocalipse 11 e 13)?',
+        options: [
+          { key: 'A', text: 'Duas Testemunhas: Moisés e Elias literalmente; Besta: um único animal terrestre.' },
+          { key: 'B', text: 'Duas Testemunhas: a igreja de todos os tempos testemunhando e sofrendo perseguição; Besta: a maldade contra a igreja combinando poder governamental (mar) e religioso (terra) sob influência do dragão.' },
+          { key: 'C', text: 'Duas Testemunhas: dois anjos caídos; Besta: o Espírito Santo.' },
+          { key: 'D', text: 'Nenhuma das figuras tem relação com a igreja.' }
+        ],
+        answer: 'B',
+        explanation: 'A Aula 04 (p. 128) identifica as Duas Testemunhas como a igreja de todos os tempos (poder do evangelho e perseguição) e a Besta como o sistema de maldade que une poder governamental (mar) e religioso (terra).'
+      },
+      {
+        id: 63,
+        module: 6,
+        lesson: 'Aula 04 — As Duas Testemunhas',
+        stem: 'Na Aula 04, qual interpretação o material destaca sobre a marca e o número 666?',
+        options: [
+          { key: 'A', text: 'Aponta o número 6 como símbolo do homem e 3 como símbolo de Deus, indicando a altivez/pretensão humana de ocupar o lugar de Deus, com a mão simbolizando ação/esforço humano e a fronte/testa simbolizando mente e filosofias (além de discutir interpretações históricas como Nero e críticas à leitura conspiratória do "chip").' },
+          { key: 'B', text: 'Afirma que o número 666 significa paz eterna e obediência a Deus.' },
+          { key: 'C', text: 'Defende que o único significado possível é um chip eletrônico implantado na pele.' },
+          { key: 'D', text: 'Sustenta que o número não aparece em Apocalipse 13.' }
+        ],
+        answer: 'A',
+        explanation: 'Nas páginas 128–130, a apostila analisa Nero/gematria, critica o sensacionalismo do "chip" e destaca o simbolismo de 6 (homem) querendo ocupar a posição de 3 (Deus) nas ações (mão) e pensamentos/filosofias (fronte).'
+      },
+      {
+        id: 64,
+        module: 6,
+        lesson: 'Aula 05 — O Falso Profeta Até a 2ª Vinda de Cristo',
+        stem: 'Na Aula 05, qual é o papel e o destino final do falso profeta, e como a apostila interpreta os 144.000 e a "grande Babilônia"?',
+        options: [
+          { key: 'A', text: 'O falso profeta atua com o Anticristo enganando por sinais e promovendo sua adoração, sendo lançado no lago de fogo (Ap 19:20); os 144.000 são interpretados como a multidão dos redimidos/igreja pura de todos os tempos; e Babilônia representa um sistema corrupto, opressor e idólatra.' },
+          { key: 'B', text: 'O falso profeta é salvo no final; os 144.000 são apenas tribos literalistas sem relação com a igreja; Babilônia é a Nova Jerusalém.' },
+          { key: 'C', text: 'O falso profeta e a igreja reinam juntos por mil anos.' },
+          { key: 'D', text: 'Babilônia representa a pureza espiritual da noiva de Cristo.' }
+        ],
+        answer: 'A',
+        explanation: 'Conforme a Aula 05 (pp. 131–132), o falso profeta é lançado no lago de fogo (Ap 19:20), os 144.000 simbolizam a igreja pura/redimidos de todos os tempos e Babilônia simboliza corrupção e idolatria.'
+      },
+      {
+        id: 65,
+        module: 6,
+        lesson: 'Aulas 05 a 08 — Volta de Cristo, Milênio, Arrebatamento e Juízo Final',
+        stem: 'Sobre a Segunda Vinda de Cristo, o Milênio, o Arrebatamento e o Julgamento Final (Aulas 05 a 08), qual síntese corresponde ao material?',
+        options: [
+          { key: 'A', text: 'A data exata da volta de Cristo é reservada ao Pai (Atos 1:7), e ela será inesperada e gloriosa; há diferentes visões sobre o Milênio (pré, pós, amilenismo e dispensacionalismo) e sobre o Arrebatamento (pré, pós e mesotribulacionismo); a morte física separa alma e corpo (sem "sono da alma" bíblico), e no Julgamento do Grande Trono Branco ocorre o juízo final e a promessa da Nova Jerusalém aos fiéis.' },
+          { key: 'B', text: 'A data exata da Segunda Vinda já foi definida pela apostila e o arrebatamento ocorrerá sem qualquer debate teológico.' },
+          { key: 'C', text: 'A doutrina do sono da alma é defendida como ensino central de Apocalipse 6.' },
+          { key: 'D', text: 'Não há julgamento final nem lago de fogo segundo o módulo.' }
+        ],
+        answer: 'A',
+        explanation: 'As Aulas 05 a 08 (pp. 132–140) sintetizam a imprevisibilidade da volta de Cristo (Atos 1:7), as correntes sobre o Milênio e o Arrebatamento, a refutação do sono da alma, o Trono Branco e a Nova Jerusalém.'
+      }
+    ];
+
+    // Estado da Aplicação (chave limpa dedicada à versão compartilhada da turma)
+    const STORAGE_KEY = 'escola_avance_2ano_2sem_2026_turma_v1';
+    const WELCOME_DISMISSED_KEY = 'escola_avance_welcome_dismissed_v1';
+    let state = {
+      userAnswers: {},       // { [questionId]: 'A' | 'B' | 'C' | 'D' }
+      selectedModule: 'all', // 'all' | '1'..'6'
+      statusFilter: 'all',   // 'all' | 'unanswered' | 'wrong'
+      viewMode: 'single',    // 'single' | 'list'
+      currentIndex: 0,
+      shuffledQuestionIds: null, // array de IDs ou null
+      shuffleOptions: false,
+      optionOrders: {}       // { [questionId]: ['C', 'A', 'D', 'B'] }
+    };
+
+    // Carregar estado salvo no localStorage
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && typeof parsed === 'object') {
+            state.userAnswers = parsed.userAnswers || {};
+            state.selectedModule = parsed.selectedModule || 'all';
+            state.statusFilter = parsed.statusFilter || 'all';
+            state.viewMode = parsed.viewMode || 'single';
+            state.currentIndex = Number.isInteger(parsed.currentIndex) ? parsed.currentIndex : 0;
+            state.shuffledQuestionIds = Array.isArray(parsed.shuffledQuestionIds) ? parsed.shuffledQuestionIds : null;
+            state.shuffleOptions = Boolean(parsed.shuffleOptions);
+            state.optionOrders = parsed.optionOrders || {};
+          }
+        }
+      } catch (e) {
+        console.warn('Não foi possível recuperar progresso salvo:', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('Não foi possível salvar progresso:', e);
+      }
+    }
+
+    // Utilitário de Toast
+    let toastTimer = null;
+    function showToast(msg) {
+      const banner = document.getElementById('toastBanner');
+      const text = document.getElementById('toastMessage');
+      text.textContent = msg;
+      banner.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 2600);
+    }
+
+    // Embaralhamento Fisher-Yates
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function generateAllOptionOrders() {
+      const orders = {};
+      QUESTIONS_DATA.forEach(q => {
+        orders[q.id] = shuffleArray(['A', 'B', 'C', 'D']);
+      });
+      state.optionOrders = orders;
+    }
+
+    // Obter lista de questões filtradas e ordenadas
+    function getFilteredQuestions() {
+      let baseList = [...QUESTIONS_DATA];
+      if (state.shuffledQuestionIds) {
+        const map = new Map(baseList.map(q => [q.id, q]));
+        baseList = state.shuffledQuestionIds.map(id => map.get(id)).filter(Boolean);
+      }
+
+      if (state.selectedModule !== 'all') {
+        const modNum = Number(state.selectedModule);
+        baseList = baseList.filter(q => q.module === modNum);
+      }
+
+      if (state.statusFilter === 'unanswered') {
+        baseList = baseList.filter(q => !state.userAnswers[q.id]);
+      } else if (state.statusFilter === 'wrong') {
+        baseList = baseList.filter(q => state.userAnswers[q.id] && state.userAnswers[q.id] !== q.answer);
+      }
+
+      return baseList;
+    }
+
+    // Atualizar Placar Global e Painel Lateral de Módulos
+    function updateStatsUI() {
+      const totalQuestions = QUESTIONS_DATA.length;
+      let answered = 0;
+      let correct = 0;
+      let wrong = 0;
+
+      const moduleStats = {};
+      MODULES_INFO.forEach(m => {
+        moduleStats[m.id] = { total: m.total, answered: 0, correct: 0, wrong: 0 };
+      });
+
+      QUESTIONS_DATA.forEach(q => {
+        const userAns = state.userAnswers[q.id];
+        if (userAns) {
+          answered++;
+          moduleStats[q.module].answered++;
+          if (userAns === q.answer) {
+            correct++;
+            moduleStats[q.module].correct++;
+          } else {
+            wrong++;
+            moduleStats[q.module].wrong++;
+          }
+        }
+      });
+
+      const accuracy = answered > 0 ? Math.round((correct / answered) * 100) : 0;
+
+      document.getElementById('statAnswered').textContent = `${answered} / ${totalQuestions}`;
+      document.getElementById('statCorrect').textContent = correct;
+      document.getElementById('statWrong').textContent = wrong;
+      document.getElementById('statAccuracy').textContent = `${accuracy}%`;
+      document.getElementById('overallBadge').textContent = `${answered} / ${totalQuestions}`;
+
+      // Renderizar barras por módulo
+      const listEl = document.getElementById('moduleStatsList');
+      listEl.innerHTML = MODULES_INFO.map(m => {
+        const st = moduleStats[m.id];
+        const pctCompleted = Math.round((st.answered / st.total) * 100);
+        const pctAccuracy = st.answered > 0 ? Math.round((st.correct / st.answered) * 100) : 0;
+        const isActive = state.selectedModule === String(m.id);
+
+        return `
+          <button
+            type="button"
+            onclick="selectModuleFromSidebar('${m.id}')"
+            class="w-full text-left p-3 rounded-xl border transition ${
+              isActive
+                ? 'border-brand-800 bg-brand-50 ring-1 ring-brand-800'
+                : 'border-slate-200 bg-slate-50/70 hover:bg-slate-50 hover:border-slate-300'
+            }"
+          >
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="text-xs font-bold text-slate-800 truncate">${m.short}</span>
+              <span class="text-[11px] font-bold text-slate-600 shrink-0">${st.correct}/${st.total} acertos</span>
+            </div>
+            <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden mb-1.5">
+              <div class="bg-emerald-500 h-full rounded-full transition-all duration-300" style="width: ${pctCompleted}%"></div>
+            </div>
+            <div class="flex items-center justify-between text-[11px] text-slate-500">
+              <span>Respondidas: ${st.answered}/${st.total}</span>
+              <span class="font-semibold ${st.answered > 0 ? (pctAccuracy >= 70 ? 'text-emerald-700' : 'text-amber-700') : ''}">
+                ${st.answered > 0 ? `${pctAccuracy}% aprov.` : 'Pendente'}
+              </span>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    window.selectModuleFromSidebar = function(modId) {
+      state.selectedModule = state.selectedModule === modId ? 'all' : modId;
+      state.currentIndex = 0;
+      document.getElementById('moduleSelect').value = state.selectedModule;
+      saveState();
+      renderApp();
+    };
+
+    // Criar HTML de uma Questão
+    function buildQuestionCard(q, positionLabel) {
+      const modObj = MODULES_INFO.find(m => m.id === q.module);
+      const userAns = state.userAnswers[q.id];
+      const isAnswered = Boolean(userAns);
+      const isCorrect = userAns === q.answer;
+
+      // Definir ordem das alternativas
+      let orderedKeys = ['A', 'B', 'C', 'D'];
+      if (state.shuffleOptions) {
+        if (!state.optionOrders[q.id]) {
+          state.optionOrders[q.id] = shuffleArray(['A', 'B', 'C', 'D']);
+        }
+        orderedKeys = state.optionOrders[q.id];
+      }
+
+      const displayLetters = ['A', 'B', 'C', 'D'];
+
+      const optionsHtml = orderedKeys.map((origKey, idx) => {
+        const optObj = q.options.find(o => o.key === origKey);
+        const visualLetter = displayLetters[idx];
+
+        let cardStyle = 'border-slate-200 bg-white hover:border-brand-700 hover:bg-brand-50/50 cursor-pointer';
+        let badgeStyle = 'bg-slate-100 text-slate-700 border-slate-300';
+        let iconHtml = '';
+
+        if (isAnswered) {
+          cardStyle = 'border-slate-200 bg-slate-50/60 opacity-75 cursor-default';
+          if (origKey === q.answer) {
+            cardStyle = 'border-emerald-500 bg-emerald-50 text-emerald-950 ring-1 ring-emerald-500 cursor-default';
+            badgeStyle = 'bg-emerald-600 text-white border-emerald-600';
+            iconHtml = `
+              <span class="ml-auto shrink-0 inline-flex items-center gap-1 text-xs font-bold text-emerald-700">
+                <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+                </svg>
+                Correta
+              </span>
+            `;
+          } else if (origKey === userAns) {
+            cardStyle = 'border-rose-500 bg-rose-50 text-rose-950 ring-1 ring-rose-500 cursor-default';
+            badgeStyle = 'bg-rose-600 text-white border-rose-600';
+            iconHtml = `
+              <span class="ml-auto shrink-0 inline-flex items-center gap-1 text-xs font-bold text-rose-700">
+                <svg class="w-5 h-5 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+                Sua escolha
+              </span>
+            `;
+          }
+        }
+
+        return `
+          <button
+            type="button"
+            ${isAnswered ? 'disabled' : `onclick="handleSelectOption(${q.id}, '${origKey}')"`}
+            class="w-full text-left p-3.5 sm:p-4 rounded-xl border transition-all flex items-start gap-3 ${cardStyle}"
+          >
+            <span class="w-7 h-7 rounded-lg border text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5 ${badgeStyle}">
+              ${visualLetter}
+            </span>
+            <span class="text-sm sm:text-[15px] leading-relaxed font-medium flex-1">
+              ${optObj.text}
+            </span>
+            ${iconHtml}
+          </button>
+        `;
+      }).join('');
+
+      // Caixa de Feedback Imediato
+      let feedbackHtml = '';
+      if (isAnswered) {
+        feedbackHtml = `
+          <div class="mt-4 p-4 rounded-xl border ${
+            isCorrect
+              ? 'bg-emerald-50/90 border-emerald-200 text-emerald-950'
+              : 'bg-rose-50/90 border-rose-200 text-rose-950'
+          }">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+              <div class="flex items-center gap-2">
+                ${
+                  isCorrect
+                    ? `<span class="inline-flex items-center gap-1.5 text-sm font-extrabold text-emerald-700">
+                         <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                         Resposta Correta!
+                       </span>`
+                    : `<span class="inline-flex items-center gap-1.5 text-sm font-extrabold text-rose-700">
+                         <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/></svg>
+                         Resposta Incorreta (Gabarito: ${q.answer})
+                       </span>`
+                }
+              </div>
+              <button
+                type="button"
+                onclick="handleClearSingleQuestion(${q.id})"
+                class="text-xs font-bold underline decoration-dotted hover:opacity-80 ${
+                  isCorrect ? 'text-emerald-800' : 'text-rose-800'
+                }"
+              >
+                Refazer questão
+              </button>
+            </div>
+            <p class="text-xs sm:text-sm leading-relaxed opacity-90">
+              <strong>Justificativa da Apostila:</strong> ${q.explanation}
+            </p>
+          </div>
+        `;
+      }
+
+      return `
+        <article class="bg-white rounded-2xl shadow-xs border border-slate-200 p-5 sm:p-6 transition-all">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-1 rounded-lg bg-brand-100 text-brand-900 text-xs font-extrabold">
+                Questão #${q.id}
+              </span>
+              <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">
+                ${modObj ? modObj.short : ''}
+              </span>
+            </div>
+            <span class="text-xs text-slate-400 font-medium">${q.lesson}</span>
+          </div>
+
+          <h3 class="text-base sm:text-lg font-bold text-slate-900 leading-snug mb-4">
+            ${q.stem}
+          </h3>
+
+          <div class="space-y-2.5">
+            ${optionsHtml}
+          </div>
+
+          ${feedbackHtml}
+        </article>
+      `;
+    }
+
+    // Ações de Resposta
+    window.handleSelectOption = function(questionId, selectedKey) {
+      if (state.userAnswers[questionId]) return;
+      state.userAnswers[questionId] = selectedKey;
+      saveState();
+      renderApp();
+    };
+
+    window.handleClearSingleQuestion = function(questionId) {
+      delete state.userAnswers[questionId];
+      if (state.shuffleOptions) {
+        state.optionOrders[questionId] = shuffleArray(['A', 'B', 'C', 'D']);
+      }
+      saveState();
+      renderApp();
+    };
+
+    // Renderizar Interface Completa
+    function renderApp() {
+      updateStatsUI();
+
+      // Atualizar botões de status
+      document.querySelectorAll('.status-btn').forEach(btn => {
+        const active = btn.dataset.status === state.statusFilter;
+        btn.className = active
+          ? 'status-btn py-2 px-2 rounded-lg text-xs font-bold transition bg-white text-brand-900 shadow-xs'
+          : 'status-btn py-2 px-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+      });
+
+      // Atualizar botões de modo de visualização
+      const btnSingle = document.getElementById('btnModeSingle');
+      const btnList = document.getElementById('btnModeList');
+      if (state.viewMode === 'single') {
+        btnSingle.className = 'px-3 py-2 rounded-lg text-xs font-bold transition bg-brand-800 text-white shadow-xs';
+        btnList.className = 'px-3 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+      } else {
+        btnList.className = 'px-3 py-2 rounded-lg text-xs font-bold transition bg-brand-800 text-white shadow-xs';
+        btnSingle.className = 'px-3 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+      }
+
+      // Atualizar rótulos de embaralhamento
+      const btnShuffleQ = document.getElementById('btnShuffleQuestions');
+      const lblShuffleQ = document.getElementById('lblShuffleQ');
+      if (state.shuffledQuestionIds) {
+        btnShuffleQ.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border border-brand-700 bg-brand-50 text-brand-900 transition';
+        lblShuffleQ.textContent = 'Ordem Embaralhada';
+      } else {
+        btnShuffleQ.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition';
+        lblShuffleQ.textContent = 'Embaralhar Questões';
+      }
+
+      const btnShuffleOpt = document.getElementById('btnShuffleOptions');
+      const lblShuffleOpt = document.getElementById('lblShuffleOpt');
+      if (state.shuffleOptions) {
+        btnShuffleOpt.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border border-accent-500 bg-accent-50 text-accent-600 transition';
+        lblShuffleOpt.textContent = 'Embaralhar Alternativas: ON';
+      } else {
+        btnShuffleOpt.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition';
+        lblShuffleOpt.textContent = 'Embaralhar Alternativas: OFF';
+      }
+
+      const filtered = getFilteredQuestions();
+      const container = document.getElementById('questionsContainer');
+      const progressWrapper = document.getElementById('singleProgressWrapper');
+      const navControls = document.getElementById('singleNavControls');
+
+      // Caso nenhuma questão corresponda ao filtro (ex.: 0 erradas)
+      if (filtered.length === 0) {
+        progressWrapper.classList.add('hidden');
+        navControls.classList.add('hidden');
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl shadow-xs border border-slate-200 p-8 text-center space-y-3">
+            <div class="w-12 h-12 rounded-full bg-brand-100 text-brand-800 flex items-center justify-center mx-auto">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <h3 class="text-base font-extrabold text-slate-900">Nenhuma questão encontrada neste filtro</h3>
+            <p class="text-sm text-slate-500 max-w-md mx-auto">
+              Não há questões que correspondam à combinação atual de módulo e status de revisão.
+            </p>
+            <button
+              type="button"
+              onclick="resetFiltersOnly()"
+              class="inline-flex items-center px-4 py-2.5 rounded-xl bg-brand-800 text-white text-xs font-bold hover:bg-brand-900 transition"
+            >
+              Mostrar todas as questões
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      // Ajustar índice válido
+      if (state.currentIndex >= filtered.length) {
+        state.currentIndex = filtered.length - 1;
+      }
+      if (state.currentIndex < 0) {
+        state.currentIndex = 0;
+      }
+
+      const modLabel = state.selectedModule === 'all'
+        ? 'Todos os Módulos'
+        : MODULES_INFO.find(m => m.id === Number(state.selectedModule))?.name || '';
+
+      if (state.viewMode === 'single') {
+        progressWrapper.classList.remove('hidden');
+        navControls.classList.remove('hidden');
+
+        const currentQ = filtered[state.currentIndex];
+        const pct = Math.round(((state.currentIndex + 1) / filtered.length) * 100);
+
+        document.getElementById('singleCounterText').textContent = `Questão ${state.currentIndex + 1} de ${filtered.length}`;
+        document.getElementById('singleFilterBadge').textContent = modLabel;
+        document.getElementById('singleProgressBar').style.width = `${pct}%`;
+
+        container.innerHTML = buildQuestionCard(currentQ, `${state.currentIndex + 1}/${filtered.length}`);
+
+        // Atualizar botões Anterior / Próxima e Salto
+        document.getElementById('btnPrevQuestion').disabled = state.currentIndex === 0;
+        document.getElementById('btnNextQuestion').disabled = state.currentIndex === filtered.length - 1;
+
+        const jumpSelect = document.getElementById('jumpSelect');
+        jumpSelect.innerHTML = filtered.map((item, idx) => {
+          const ans = state.userAnswers[item.id];
+          const mark = ans ? (ans === item.answer ? '✓' : '✗') : '•';
+          return `<option value="${idx}" ${idx === state.currentIndex ? 'selected' : ''}>${idx + 1}. Q#${item.id} (${mark})</option>`;
+        }).join('');
+      } else {
+        progressWrapper.classList.add('hidden');
+        navControls.classList.add('hidden');
+
+        container.innerHTML = filtered.map((q, idx) => buildQuestionCard(q, `${idx + 1}/${filtered.length}`)).join('');
+      }
+    }
+
+    window.resetFiltersOnly = function() {
+      state.selectedModule = 'all';
+      state.statusFilter = 'all';
+      state.currentIndex = 0;
+      document.getElementById('moduleSelect').value = 'all';
+      saveState();
+      renderApp();
+    };
+
+    // Inicialização de Eventos
+    document.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      document.getElementById('moduleSelect').value = state.selectedModule;
+
+      // Mudança de módulo
+      document.getElementById('moduleSelect').addEventListener('change', (e) => {
+        state.selectedModule = e.target.value;
+        state.currentIndex = 0;
+        saveState();
+        renderApp();
+      });
+
+      // Filtros de status
+      document.querySelectorAll('.status-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.statusFilter = btn.dataset.status;
+          state.currentIndex = 0;
+          saveState();
+          renderApp();
+        });
+      });
+
+      // Modo Uma por vez / Lista completa
+      document.getElementById('btnModeSingle').addEventListener('click', () => {
+        state.viewMode = 'single';
+        saveState();
+        renderApp();
+      });
+
+      document.getElementById('btnModeList').addEventListener('click', () => {
+        state.viewMode = 'list';
+        saveState();
+        renderApp();
+      });
+
+      // Embaralhar questões
+      document.getElementById('btnShuffleQuestions').addEventListener('click', () => {
+        if (state.shuffledQuestionIds) {
+          state.shuffledQuestionIds = null;
+          showToast('Ordem original das questões restaurada.');
+        } else {
+          state.shuffledQuestionIds = shuffleArray(QUESTIONS_DATA.map(q => q.id));
+          showToast('Ordem das questões embaralhada!');
+        }
+        state.currentIndex = 0;
+        saveState();
+        renderApp();
+      });
+
+      // Embaralhar alternativas
+      document.getElementById('btnShuffleOptions').addEventListener('click', () => {
+        state.shuffleOptions = !state.shuffleOptions;
+        if (state.shuffleOptions) {
+          generateAllOptionOrders();
+          showToast('Alternativas embaralhadas (rastreamento automático ativo).');
+        } else {
+          showToast('Alternativas na ordem original (A, B, C, D).');
+        }
+        saveState();
+        renderApp();
+      });
+
+      // Navegação Anterior / Próxima / Jump
+      document.getElementById('btnPrevQuestion').addEventListener('click', () => {
+        if (state.currentIndex > 0) {
+          state.currentIndex--;
+          saveState();
+          renderApp();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      });
+
+      document.getElementById('btnNextQuestion').addEventListener('click', () => {
+        const filtered = getFilteredQuestions();
+        if (state.currentIndex < filtered.length - 1) {
+          state.currentIndex++;
+          saveState();
+          renderApp();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      });
+
+      document.getElementById('jumpSelect').addEventListener('change', (e) => {
+        state.currentIndex = Number(e.target.value);
+        saveState();
+        renderApp();
+      });
+
+      // Atalhos de teclado no modo Uma por vez
+      document.addEventListener('keydown', (e) => {
+        if (state.viewMode !== 'single') return;
+        if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+
+        if (e.key === 'ArrowRight') {
+          const filtered = getFilteredQuestions();
+          if (state.currentIndex < filtered.length - 1) {
+            state.currentIndex++;
+            saveState();
+            renderApp();
+          }
+        } else if (e.key === 'ArrowLeft') {
+          if (state.currentIndex > 0) {
+            state.currentIndex--;
+            saveState();
+            renderApp();
+          }
+        }
+      });
+
+      // Toggle Sidebar Mobile
+      document.getElementById('btnToggleStatsMobile').addEventListener('click', () => {
+        const sidebar = document.getElementById('moduleSidebar');
+        sidebar.classList.toggle('hidden');
+        if (!sidebar.classList.contains('hidden')) {
+          sidebar.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+
+      // Modal Reiniciar Simulado
+      const resetModal = document.getElementById('resetModal');
+      document.getElementById('btnOpenReset').addEventListener('click', () => {
+        resetModal.classList.remove('hidden');
+      });
+
+      document.getElementById('btnCancelReset').addEventListener('click', () => {
+        resetModal.classList.add('hidden');
+      });
+
+      document.getElementById('btnConfirmReset').addEventListener('click', () => {
+        state.userAnswers = {};
+        state.currentIndex = 0;
+        if (state.shuffleOptions) {
+          generateAllOptionOrders();
+        }
+        saveState();
+        resetModal.classList.add('hidden');
+        renderApp();
+        showToast('Simulado reiniciado com sucesso!');
+      });
+
+      // Banner de Boas-Vindas para a Turma
+      const welcomeBanner = document.getElementById('welcomeBanner');
+      const btnDismissWelcome = document.getElementById('btnDismissWelcome');
+      try {
+        if (localStorage.getItem(WELCOME_DISMISSED_KEY) === '1') {
+          welcomeBanner.classList.add('hidden');
+        }
+      } catch (e) {}
+
+      btnDismissWelcome.addEventListener('click', () => {
+        welcomeBanner.classList.add('hidden');
+        try {
+          localStorage.setItem(WELCOME_DISMISSED_KEY, '1');
+        } catch (e) {}
+      });
+
+      renderApp();
+    });
+  </script>
+</body>
+</html>
