@@ -523,6 +523,44 @@
       margin-top: 14px;
     }
 
+    .unanswered-alert {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #fef3c7;
+      border: 1px solid #f59e0b;
+      color: #92400e;
+      border-radius: 10px;
+      padding: 11px 14px;
+      margin-top: 12px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      animation: shakeAlert 0.28s ease;
+    }
+
+    .unanswered-alert.show {
+      display: flex;
+    }
+
+    .unanswered-alert button {
+      background: #d97706;
+      color: #ffffff;
+      border: none;
+      border-radius: 7px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    @keyframes shakeAlert {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
+
     .single-counter {
       font-size: 0.9rem;
       font-weight: 700;
@@ -2012,6 +2050,15 @@ function render() {
     const currentQ = filtered[state.singleIndex];
     host.appendChild(renderQuestionCard(currentQ));
 
+    const alertBox = document.createElement("div");
+    alertBox.id = "unansweredAlert";
+    alertBox.className = "unanswered-alert";
+    alertBox.innerHTML = `
+      <span>⚠️ Responda a questão atual antes de avançar para a próxima.</span>
+      <button type="button" id="forceNextBtn">Pular mesmo assim</button>
+    `;
+    host.appendChild(alertBox);
+
     const nav = document.createElement("div");
     nav.className = "single-nav";
     nav.innerHTML = `
@@ -2030,6 +2077,20 @@ function render() {
     });
 
     document.getElementById("nextQBtn").addEventListener("click", () => {
+      if (state.singleIndex < filtered.length - 1) {
+        if (state.answers[currentQ.id] === undefined) {
+          alertBox.classList.remove("show");
+          void alertBox.offsetWidth;
+          alertBox.classList.add("show");
+          return;
+        }
+        state.singleIndex++;
+        saveState();
+        render();
+      }
+    });
+
+    document.getElementById("forceNextBtn").addEventListener("click", () => {
       if (state.singleIndex < filtered.length - 1) {
         state.singleIndex++;
         saveState();
