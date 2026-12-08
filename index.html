@@ -676,6 +676,98 @@
       margin-bottom: 6px;
     }
 
+    .finish-prompt-card {
+      background: linear-gradient(135deg, #ecfdf5 0%, #f0fdf4 100%);
+      border: 1.5px solid #86efac;
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .finish-prompt-card .fp-text {
+      font-size: 0.92rem;
+      color: #14532d;
+      font-weight: 700;
+    }
+
+    .finish-prompt-card .fp-sub {
+      font-size: 0.8rem;
+      color: #166534;
+      font-weight: 500;
+      margin-top: 2px;
+    }
+
+    .report-section-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--navy);
+      margin: 16px 0 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .report-q-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 290px;
+      overflow-y: auto;
+      padding-right: 4px;
+      margin-bottom: 18px;
+    }
+
+    .report-q-item {
+      border-radius: 9px;
+      padding: 10px 12px;
+      border: 1px solid var(--border-light);
+      font-size: 0.84rem;
+    }
+
+    .report-q-item.ok {
+      background: #f0fdf4;
+      border-color: var(--success-border);
+    }
+
+    .report-q-item.err {
+      background: #fef2f2;
+      border-color: var(--danger-border);
+    }
+
+    .report-q-item.unans {
+      background: var(--surface-alt);
+      border-color: var(--border);
+    }
+
+    .report-q-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .report-q-item.ok .report-q-top { color: var(--success); }
+    .report-q-item.err .report-q-top { color: var(--danger); }
+    .report-q-item.unans .report-q-top { color: var(--text-muted); }
+
+    .report-q-title {
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .report-q-meta {
+      font-size: 0.79rem;
+      color: var(--text-muted);
+    }
+
     .modal-actions {
       display: flex;
       flex-wrap: wrap;
@@ -888,6 +980,8 @@
 
     <div class="summary-grid" id="modalSummaryGrid"></div>
     <div class="mod-breakdown" id="modalModBreakdown"></div>
+    <div class="report-section-title">Detalhamento por Questão (Acertos e Erros)</div>
+    <div class="report-q-list" id="modalQuestionsReport"></div>
 
     <div class="modal-actions">
       <button type="button" class="btn" id="copySummaryBtn">Copiar Resumo</button>
@@ -909,12 +1003,12 @@ const QUESTIONS = [
     modName: "Módulo I · Batalha Espiritual",
     q: "De acordo com a Aula 01, o que aconteceu com a condição do ser humano após o episódio do pecado descrito em Gênesis 3?",
     options: [
-      "Passou a viver blindado contra ataques espirituais, embora sem domínio sobre a terra.",
-      "Perdeu sua essência de perfeição e ficou vulnerável, dando legalidade para Satanás agir.",
+      "Manteve a proteção original do Éden, mas perdeu a capacidade de tomar decisões.",
       "Deixou de enfrentar males naturais e passou a lidar exclusivamente com tentações físicas.",
-      "Manteve a proteção original do Éden, mas perdeu a capacidade de tomar decisões."
+      "Passou a viver blindado contra ataques espirituais, embora sem domínio sobre a terra.",
+      "Perdeu sua essência de perfeição e ficou vulnerável, dando legalidade para Satanás agir."
     ],
-    answer: 1,
+    answer: 3,
     explanation: "Aula 01 (Conceituando Batalha Espiritual): No Éden o homem estava blindado; com a queda em Gênesis 3, perdeu sua essência de perfeição, tornou-se vulnerável e Satanás obteve legalidade para agir."
   },
   {
@@ -937,12 +1031,12 @@ const QUESTIONS = [
     modName: "Módulo I · Batalha Espiritual",
     q: "Segundo 2 Coríntios 10:3-5 e o ensino sobre o combate mental na Aula 01, qual é a primeira arma usada pelo inimigo?",
     options: [
-      "Promover o excesso de atividades ministeriais para gerar cansaço físico.",
       "Distorcer a consciência de quem Deus é, do seu poder e da obra consumada da Cruz.",
-      "Impedir o acesso às reuniões da igreja por meio de perseguição externa.",
-      "Substituir o estudo da Palavra por práticas prolongadas de jejum."
+      "Promover o excesso de atividades ministeriais para gerar cansaço físico.",
+      "Substituir o estudo da Palavra por práticas prolongadas de jejum.",
+      "Impedir o acesso às reuniões da igreja por meio de perseguição externa."
     ],
-    answer: 1,
+    answer: 0,
     explanation: "Aula 01: A primeira arma do inimigo é criar fortalezas mentais que distorcem a consciência de quem Deus é, do seu poder e da obra consumada da Cruz."
   },
   {
@@ -951,12 +1045,12 @@ const QUESTIONS = [
     modName: "Módulo I · Batalha Espiritual",
     q: "Sobre a postura correta diante do adversário na batalha espiritual, a Aula 01 orienta o cristão a:",
     options: [
-      "Não negligenciar a batalha, não subestimar nem superestimar o inimigo, conhecê-lo e vigiar suas ciladas.",
       "Evitar qualquer estudo sobre guerra espiritual e manter neutralidade para não atrair ataques.",
-      "Concentrar a luta contra pessoas difíceis e circunstâncias desfavoráveis do cotidiano.",
-      "Enfrentar as investidas espirituais apoiando-se apenas na força da própria disciplina."
+      "Não negligenciar a batalha, não subestimar nem superestimar o inimigo, conhecê-lo e vigiar suas ciladas.",
+      "Enfrentar as investidas espirituais apoiando-se apenas na força da própria disciplina.",
+      "Concentrar a luta contra pessoas difíceis e circunstâncias desfavoráveis do cotidiano."
     ],
-    answer: 0,
+    answer: 1,
     explanation: "Aula 01: Não há neutralidade na guerra espiritual; o cristão deve conhecer o inimigo, não subestimá-lo nem viver com medo (superestimá-lo) e resistir firme em Cristo."
   },
   {
@@ -965,12 +1059,12 @@ const QUESTIONS = [
     modName: "Módulo I · Batalha Espiritual",
     q: "De acordo com a Aula 02 de Batalha Espiritual, qual é o impacto de cultivar pensamentos de gratidão e conexões positivas no dia a dia?",
     options: [
-      "Desvia o foco da realidade espiritual e torna o cristão passivo diante das lutas.",
-      "Ajuda a quebrar fortalezas mentais de derrota e a construir uma mente renovada em Cristo.",
       "Substitui a necessidade de oração, jejum e submissão à autoridade da Palavra.",
-      "Garante ausência total de conflitos internos sem exigir vigilância contínua."
+      "Desvia o foco da realidade espiritual e torna o cristão passivo diante das lutas.",
+      "Garante ausência total de conflitos internos sem exigir vigilância contínua.",
+      "Ajuda a quebrar fortalezas mentais de derrota e a construir uma mente renovada em Cristo."
     ],
-    answer: 1,
+    answer: 3,
     explanation: "Aula 02 (Batalha Espiritual): A renovação da mente envolve substituir padrões destrutivos por gratidão, oração, Palavra e conexões saudáveis que fortaleçam a mente de Cristo."
   },
   {
@@ -979,12 +1073,12 @@ const QUESTIONS = [
     modName: "Módulo I · Batalha Espiritual",
     q: "Qual das alternativas apresenta uma atitude OPOSTA às características de uma 'mente passiva' descritas na Aula 02?",
     options: [
-      "Apatia geral e indiferença diante das oportunidades da caminhada.",
+      "Reagir com posicionamento espiritual no ritmo do Espírito Santo.",
       "Tendência à vitimização e omissão constante para evitar confrontos.",
-      "Permanecer apenas no campo da teoria sem avançar para a prática.",
-      "Reagir com posicionamento espiritual no ritmo do Espírito Santo."
+      "Apatia geral e indiferença diante das oportunidades da caminhada.",
+      "Permanecer apenas no campo da teoria sem avançar para a prática."
     ],
-    answer: 3,
+    answer: 0,
     explanation: "Aula 02: A mente passiva não reage diante dos desafios, se conforma com tudo, tende à vitimização e vive só na teoria; o oposto é rejeitar a apatia e ritmar a vida no Espírito Santo."
   },
   {
@@ -993,12 +1087,12 @@ const QUESTIONS = [
     modName: "Módulo I · Batalha Espiritual",
     q: "Na Aula 02 de Batalha Espiritual, por que a omissão constante e o medo do confronto representam um perigo para a vida espiritual?",
     options: [
-      "Porque fazem o crente assumir responsabilidades que pertencem apenas à liderança.",
-      "Porque abrem brechas silenciosas que enfraquecem a estrutura espiritual ao longo do tempo.",
       "Porque impedem o cristão de compreender os princípios básicos da fé bíblica.",
-      "Porque eliminam a necessidade de discernimento nas decisões cotidianas."
+      "Porque eliminam a necessidade de discernimento nas decisões cotidianas.",
+      "Porque abrem brechas silenciosas que enfraquecem a estrutura espiritual ao longo do tempo.",
+      "Porque fazem o crente assumir responsabilidades que pertencem apenas à liderança."
     ],
-    answer: 1,
+    answer: 2,
     explanation: "Aula 02 (Batalha Espiritual): Evitar confrontos necessários e viver na omissão abre brechas que, mesmo parecendo pequenas no início, comprometem a firmeza espiritual."
   },
   {
@@ -1007,12 +1101,12 @@ const QUESTIONS = [
     modName: "Módulo I · Batalha Espiritual",
     q: "Qual conjunto de práticas integra o treinamento para cultivar a 'Mente de Cristo' na Aula 02?",
     options: [
-      "Isolar-se da comunhão local até superar todas as crises pessoais.",
-      "Cultivar gratidão, oração, leitura da Palavra, conexões positivas e serviço ministerial.",
       "Aceitar pensamentos negativos como parte natural da rotina cristã.",
-      "Substituir a leitura devocional por debates constantes sobre problemas."
+      "Isolar-se da comunhão local até superar todas as crises pessoais.",
+      "Substituir a leitura devocional por debates constantes sobre problemas.",
+      "Cultivar gratidão, oração, leitura da Palavra, conexões positivas e serviço ministerial."
     ],
-    answer: 1,
+    answer: 3,
     explanation: "Aula 02 (Mente de Cristo): O treinamento envolve pensar positivamente segundo Deus, fazer conexões positivas, manter oração e leitura da Palavra, expressar gratidão e integrar-se a uma equipe ministerial."
   },
   {
@@ -1035,12 +1129,12 @@ const QUESTIONS = [
     modName: "Módulo I · Batalha Espiritual",
     q: "De acordo com a Aula 03, qual peça da armadura de Deus em Efésios 6:17b funciona especificamente como arma de ataque?",
     options: [
-      "O escudo da fé, usado para apagar dardos inflamados.",
       "A espada do Espírito, que é a Palavra de Deus.",
-      "A couraça da justiça, que guarda o homem interior.",
-      "O capacete da salvação, que protege contra vãs filosofias."
+      "O capacete da salvação, que protege contra vãs filosofias.",
+      "O escudo da fé, usado para apagar dardos inflamados.",
+      "A couraça da justiça, que guarda o homem interior."
     ],
-    answer: 1,
+    answer: 0,
     explanation: "Aula 03: A espada do Espírito (Ef 6:17b) é a Palavra de Deus, a arma de ataque usada pelo próprio Jesus para vencer as tentações."
   },
   {
@@ -1049,10 +1143,10 @@ const QUESTIONS = [
     modName: "Módulo I · Batalha Espiritual",
     q: "De acordo com a Aula 03 de Batalha Espiritual, qual é o papel do 'escudo da fé' (Efésios 6:16) no enfrentamento aos ataques do inimigo?",
     options: [
-      "Servir como arma ofensiva para confrontar diretamente falsos mestres na igreja.",
+      "Garantir vitória automática sem necessidade de permanecer firme na verdade.",
       "Apagar todos os dardos inflamados do maligno por meio da confiança firme em Deus.",
-      "Substituir a couraça da justiça nos momentos de crise emocional prolongada.",
-      "Garantir vitória automática sem necessidade de permanecer firme na verdade."
+      "Servir como arma ofensiva para confrontar diretamente falsos mestres na igreja.",
+      "Substituir a couraça da justiça nos momentos de crise emocional prolongada."
     ],
     answer: 1,
     explanation: "Aula 03 (Batalha Espiritual): Em Efésios 6:16, o escudo da fé é usado para apagar os dardos inflamados do inimigo, protegendo o crente contra dúvidas, acusações e enganos."
@@ -1063,12 +1157,12 @@ const QUESTIONS = [
     modName: "Módulo I · Batalha Espiritual",
     q: "Na Aula 04, como são diferenciadas a 'opressão' e a 'possessão' maligna?",
     options: [
-      "A opressão ocorre apenas fora da igreja; a possessão ocorre apenas dentro dela.",
-      "Na opressão a pessoa é sufocada e pressionada sem necessariamente manifestar demônios; na possessão o espírito imundo possui o corpo.",
+      "Ambas representam exatamente o mesmo grau de domínio espiritual sem distinção prática.",
       "Na possessão não há manifestação durante a ministração; na opressão sempre há perda total de lucidez.",
-      "Ambas representam exatamente o mesmo grau de domínio espiritual sem distinção prática."
+      "A opressão ocorre apenas fora da igreja; a possessão ocorre apenas dentro dela.",
+      "Na opressão a pessoa é sufocada e pressionada sem necessariamente manifestar demônios; na possessão o espírito imundo possui o corpo."
     ],
-    answer: 1,
+    answer: 3,
     explanation: "Aula 04: A opressão é uma ação sorrateira em que a pessoa fica sufocada/imprensada sob forte ação maligna sem necessariamente manifestar demônios; na possessão o espírito imundo possui o corpo."
   },
   {
@@ -1077,12 +1171,12 @@ const QUESTIONS = [
     modName: "Módulo I · Batalha Espiritual",
     q: "Qual é a posição teológica apresentada na Aula 04 sobre o cristão genuíno e a ocupação pelo Espírito Santo?",
     options: [
-      "Quem está genuinamente em Cristo está livre de possessão diabólica, mas não de sugestões e ataques mentais se não vigiar.",
       "Todo cristão pode ser possesso repetidamente mesmo andando em plena vigilância.",
       "O cristão convertido torna-se completamente imune a qualquer dardo ou mentira na mente.",
-      "A morada do Espírito Santo impede que o inimigo tente lançar qualquer pensamento externo."
+      "A morada do Espírito Santo impede que o inimigo tente lançar qualquer pensamento externo.",
+      "Quem está genuinamente em Cristo está livre de possessão diabólica, mas não de sugestões e ataques mentais se não vigiar."
     ],
-    answer: 0,
+    answer: 3,
     explanation: "Aula 04: A apostila ensina que alguém genuinamente em Cristo (selado pelo Espírito Santo) está livre de possessão diabólica, mas continua exposto a sugestões e mentiras que precisam ser levadas cativas a Cristo."
   },
   {
@@ -1120,11 +1214,11 @@ const QUESTIONS = [
     q: "Qual é o fundamento moral da ética cristã de acordo com a Aula 01?",
     options: [
       "As transformações culturais de cada geração e os costumes locais.",
-      "As Escrituras Sagradas, que estabelecem princípios imutáveis e universais.",
       "Os códigos civis aprovados pelos governos de cada época.",
-      "A busca individual pelo bem-estar e pela realização pessoal."
+      "A busca individual pelo bem-estar e pela realização pessoal.",
+      "As Escrituras Sagradas, que estabelecem princípios imutáveis e universais."
     ],
-    answer: 1,
+    answer: 3,
     explanation: "Aula 01: O fundamento moral da ética cristã são as Escrituras Sagradas; por isso seus padrões são revelados por Deus, imutáveis e universais."
   },
   {
@@ -1134,11 +1228,11 @@ const QUESTIONS = [
     q: "Na Aula 01, como se distinguem as visões de Agostinho de Hipona e Tomás de Aquino sobre a moralidade humana?",
     options: [
       "Agostinho rejeitava a graça divina; Tomás de Aquino afirmava que leis humanas são inúteis.",
-      "Agostinho enfatizava a graça indispensável para transformar o caráter; Tomás de Aquino via nas leis humanas também um meio de moldar boa índole.",
       "Ambos defendiam que a ética cristã deve ser relativizada conforme a cultura.",
-      "Tomás de Aquino liderou a Reforma Protestante restaurando a doutrina agostiniana."
+      "Tomás de Aquino liderou a Reforma Protestante restaurando a doutrina agostiniana.",
+      "Agostinho enfatizava a graça indispensável para transformar o caráter; Tomás de Aquino via nas leis humanas também um meio de moldar boa índole."
     ],
-    answer: 1,
+    answer: 3,
     explanation: "Aula 01: Agostinho reconhecia a graça de Deus como indispensável para transformar o caráter humano; Tomás de Aquino modificou essa visão considerando que as leis humanas também podiam moldar pessoas de boa índole."
   },
   {
@@ -1147,12 +1241,12 @@ const QUESTIONS = [
     modName: "Módulo II · Ética Cristã",
     q: "De acordo com a Aula 01 de Ética Cristã, por que os princípios morais cristãos não dependem das mudanças culturais da sociedade?",
     options: [
-      "Porque foram estabelecidos por filósofos antigos antes da formação das nações.",
       "Porque têm sua origem na revelação de Deus nas Escrituras, que são imutáveis e universais.",
-      "Porque se adaptam automaticamente às leis civis de cada país em cada época.",
-      "Porque dependem apenas da consciência individual de cada pessoa sem padrão externo."
+      "Porque foram estabelecidos por filósofos antigos antes da formação das nações.",
+      "Porque dependem apenas da consciência individual de cada pessoa sem padrão externo.",
+      "Porque se adaptam automaticamente às leis civis de cada país em cada época."
     ],
-    answer: 1,
+    answer: 0,
     explanation: "Aula 01 (Ética Cristã): A ética cristã fundamenta-se na Palavra de Deus, oferecendo princípios estáveis e universais independentemente das flutuações culturais."
   },
   {
@@ -1161,10 +1255,10 @@ const QUESTIONS = [
     modName: "Módulo II · Ética Cristã",
     q: "Na Aula 02, qual teólogo francês do século XV definiu os Dez Mandamentos como 'a rocha da Ética Cristã'?",
     options: [
-      "Agostinho de Hipona, autor de A Cidade de Deus.",
+      "Martinho Lutero, reformador alemão do século XVI.",
       "Jean de Gerson, teólogo francês do século XV.",
       "Tomás de Aquino, teólogo escolástico medieval.",
-      "Martinho Lutero, reformador alemão do século XVI."
+      "Agostinho de Hipona, autor de A Cidade de Deus."
     ],
     answer: 1,
     explanation: "Aula 02: No século XV, o teólogo francês Jean de Gerson (1363–1429) chamou os Dez Mandamentos de 'a rocha da Ética Cristã'."
@@ -1175,10 +1269,10 @@ const QUESTIONS = [
     modName: "Módulo II · Ética Cristã",
     q: "Segundo a Aula 02, como se organizam as duas tábuas do Decálogo quanto às relações humanas?",
     options: [
-      "Os cinco primeiros tratam do próximo e os cinco últimos tratam da adoração a Deus.",
+      "Todos os dez mandamentos tratam exclusivamente do culto sacerdotal no templo.",
       "Os quatro primeiros tratam da relação com Deus e os seis últimos tratam da relação com o próximo.",
-      "Os três primeiros tratam de rituais e os sete últimos tratam apenas de leis civis.",
-      "Todos os dez mandamentos tratam exclusivamente do culto sacerdotal no templo."
+      "Os cinco primeiros tratam do próximo e os cinco últimos tratam da adoração a Deus.",
+      "Os três primeiros tratam de rituais e os sete últimos tratam apenas de leis civis."
     ],
     answer: 1,
     explanation: "Aula 02: Os quatro primeiros mandamentos tratam da relação e adoração do homem para com Deus, e os seis últimos referem-se à relação para com o próximo — resumidos por Jesus no amor a Deus e ao próximo."
@@ -1189,10 +1283,10 @@ const QUESTIONS = [
     modName: "Módulo II · Ética Cristã",
     q: "No ensino de Jesus no Sermão da Montanha destacado na Aula 02, como Ele aprofunda os mandamentos contra o homicídio e o adultério?",
     options: [
-      "Restringe a culpa apenas ao ato físico consumado diante de testemunhas.",
-      "Mostra que a ira precede o homicídio e que o adultério já ocorre na intenção e no olhar de luxúria.",
       "Autoriza o revide proporcional quando a ofensa for considerada grave.",
-      "Incentiva juramentos solenes pelo céu e pela terra para confirmar promessas."
+      "Mostra que a ira precede o homicídio e que o adultério já ocorre na intenção e no olhar de luxúria.",
+      "Incentiva juramentos solenes pelo céu e pela terra para confirmar promessas.",
+      "Restringe a culpa apenas ao ato físico consumado diante de testemunhas."
     ],
     answer: 1,
     explanation: "Aula 02: Jesus eleva o padrão moral mostrando que a ira não controlada antecede o assassinato (Mt 5:21-22) e que o adultério já existe no coração e nos olhos cheios de luxúria (Mt 5:27-28)."
@@ -1203,12 +1297,12 @@ const QUESTIONS = [
     modName: "Módulo II · Ética Cristã",
     q: "Na Aula 03, com base em 1 Coríntios 10:1-10, quantos pecados cometidos pelos israelitas no deserto Paulo destaca como advertência para a Igreja?",
     options: [
+      "Cinco pecados: cobiça, idolatria, imoralidade sexual, pôr Cristo à prova e murmuração.",
       "Três pecados: idolatria, murmuração e avareza.",
       "Quatro pecados: cobiça, mentira, inveja e rebelião.",
-      "Cinco pecados: cobiça, idolatria, imoralidade sexual, pôr Cristo à prova e murmuração.",
       "Sete pecados: correspondentes aos sete pecados capitais medievais."
     ],
-    answer: 2,
+    answer: 0,
     explanation: "Aula 03: Paulo seleciona cinco pecados dos israelitas como advertência: não cobiçar coisas más, não adorar ídolos, não praticar imoralidade sexual, não pôr Cristo à prova e não murmurar."
   },
   {
@@ -1217,12 +1311,12 @@ const QUESTIONS = [
     modName: "Módulo II · Ética Cristã",
     q: "De acordo com a Aula 03, em que consistiu a chamada 'doutrina de Balaão' aplicada contra Israel?",
     options: [
-      "Na construção de um altar paralelo fora da terra prometida.",
       "Na estratégia de corromper moralmente Israel por meio de cultos pagãos e imoralidade sexual.",
+      "Na construção de um altar paralelo fora da terra prometida.",
       "Na divisão política das doze tribos logo após a saída do Egito.",
       "Na proibição de oferecer sacrifícios durante a peregrinação no deserto."
     ],
-    answer: 1,
+    answer: 0,
     explanation: "Aula 03: Impedido por Deus de amaldiçoar Israel, Balaão ensinou Balaque a corromper o povo moralmente através das mulheres moabitas, cultos a Baal-Peor e imoralidade sexual."
   },
   {
@@ -1231,12 +1325,12 @@ const QUESTIONS = [
     modName: "Módulo II · Ética Cristã",
     q: "Na Aula 04, como o livro de Provérbios define o verdadeiro 'temor do Senhor'?",
     options: [
+      "Recusa em aceitar qualquer conselho ou disciplina humana.",
       "Pavor que mantém o ser humano distante de Deus por medo de castigo.",
       "Amor reverente que honra a grandeza e santidade de Deus em obediência.",
-      "Cumprimento externo de rituais religiosos sem transformação interior.",
-      "Recusa em aceitar qualquer conselho ou disciplina humana."
+      "Cumprimento externo de rituais religiosos sem transformação interior."
     ],
-    answer: 1,
+    answer: 2,
     explanation: "Aula 04: O temor do Senhor não é medo ou pavor que afasta, mas amor reverente a Deus — honrar sua grandeza, santidade e autoridade, submetendo-se a Ele em obediência."
   },
   {
@@ -1247,8 +1341,8 @@ const QUESTIONS = [
     options: [
       "Consciência cauterizada, consciência fraca e consciência corrompida.",
       "Consciência boa, consciência limpa e consciência pura.",
-      "Consciência passiva, consciência crítica e consciência cautelosa.",
-      "Consciência legalista, consciência pragmática e consciência relativista."
+      "Consciência legalista, consciência pragmática e consciência relativista.",
+      "Consciência passiva, consciência crítica e consciência cautelosa."
     ],
     answer: 1,
     explanation: "Aula 04: Em oposição à consciência fraca, cauterizada, corrompida ou má, o Novo Testamento apresenta a consciência boa (1 Tm 1:5), limpa (1 Tm 3:9) e pura (2 Tm 1:3)."
@@ -1259,12 +1353,12 @@ const QUESTIONS = [
     modName: "Módulo III · Cosmovisão Bíblica",
     q: "Segundo a Aula 01, como se forma o termo 'cosmovisão' e com qual filósofo iluminista o conceito surgiu?",
     options: [
-      "Da junção de cosmos (mundo) e visão, surgindo com Immanuel Kant e se desenvolvendo no século XX.",
       "Do grego ethos e logos, surgindo com Aristóteles na Grécia antiga.",
-      "Do hebraico Dor e Natzav, surgindo durante a Reforma Protestante.",
-      "Do latim ratio e fides, surgindo no período medieval com Agostinho."
+      "Da junção de cosmos (mundo) e visão, surgindo com Immanuel Kant e se desenvolvendo no século XX.",
+      "Do latim ratio e fides, surgindo no período medieval com Agostinho.",
+      "Do hebraico Dor e Natzav, surgindo durante a Reforma Protestante."
     ],
-    answer: 0,
+    answer: 1,
     explanation: "Aula 01: 'Cosmovisão' une 'cosmos' (mundo) e 'visão' (a forma como vemos o mundo), conceito surgido com Immanuel Kant e desenvolvido a partir do século XX."
   },
   {
@@ -1273,12 +1367,12 @@ const QUESTIONS = [
     modName: "Módulo III · Cosmovisão Bíblica",
     q: "Na comparação da Aula 01 sobre 'Por que o ser humano existe?', como respondem Ateísmo, Panteísmo e Teísmo?",
     options: [
-      "Ateísmo: criação especial; Panteísmo: acaso fechado; Teísmo: particularização divina.",
       "Ateísmo: acaso num universo fechado; Panteísmo: particularização divina; Teísmo: criação especial pessoal.",
-      "Ateísmo: partícula divina; Panteísmo: evolução sem propósito; Teísmo: produto cultural.",
-      "Todas as três cosmovisões afirmam que o ser humano é apenas fruto de acordos sociais."
+      "Todas as três cosmovisões afirmam que o ser humano é apenas fruto de acordos sociais.",
+      "Ateísmo: criação especial; Panteísmo: acaso fechado; Teísmo: particularização divina.",
+      "Ateísmo: partícula divina; Panteísmo: evolução sem propósito; Teísmo: produto cultural."
     ],
-    answer: 1,
+    answer: 0,
     explanation: "Aula 01: Para o Ateísmo, o homem é fruto do acaso num universo fechado; para o Panteísmo, é particularização divina como todo o mundo finito; para o Teísmo, é criação especial distinta da criação não pessoal."
   },
   {
@@ -1288,11 +1382,11 @@ const QUESTIONS = [
     q: "Quais são os três pilares narrativos que ancoram a cosmovisão bíblica segundo a Aula 02?",
     options: [
       "Lei, Sacrifício e Sacerdócio.",
+      "Profecia, Milagre e Prosperidade.",
       "Criação, Queda e Redenção.",
-      "Tradição, Razão e Experiência.",
-      "Profecia, Milagre e Prosperidade."
+      "Tradição, Razão e Experiência."
     ],
-    answer: 1,
+    answer: 2,
     explanation: "Aula 02: A cosmovisão bíblica está ancorada em três pontos centrais: Criação (imagem de Deus), Queda (desobediência e ruptura) e Redenção (restauração em Cristo)."
   },
   {
@@ -1301,10 +1395,10 @@ const QUESTIONS = [
     modName: "Módulo III · Cosmovisão Bíblica",
     q: "Na Aula 02 de Cosmovisão Bíblica, o que marca o episódio da 'Queda' dentro da narrativa bíblica de Criação, Queda e Redenção?",
     options: [
-      "A criação do universo material e o estabelecimento da aliança perfeita sem falhas.",
+      "A entrega da lei cerimonial no monte Sinai como substituto da promessa.",
       "A desobediência humana que rompeu a harmonia original e trouxe consequências ao mundo.",
-      "A consumação final de todas as coisas na restauração eterna dos céus e da terra.",
-      "A entrega da lei cerimonial no monte Sinai como substituto da promessa."
+      "A criação do universo material e o estabelecimento da aliança perfeita sem falhas.",
+      "A consumação final de todas as coisas na restauração eterna dos céus e da terra."
     ],
     answer: 1,
     explanation: "Aula 02 (Cosmovisão Bíblica): A Queda representa a ruptura provocada pelo pecado humano, alterando a relação com Deus, com o próximo e com a criação."
@@ -1317,8 +1411,8 @@ const QUESTIONS = [
     options: [
       "Criação é tudo o que saiu das mãos de Deus; cultura é o que o homem produz a partir dela sem quebrar princípios.",
       "Criação e cultura são realidades idênticas sem distinção de origem ou propósito.",
-      "Cultura possui autoridade superior aos princípios bíblicos sempre que precisa contextualizar.",
-      "O cristão deve rejeitar toda produção cultural e manter apenas costumes antigos."
+      "O cristão deve rejeitar toda produção cultural e manter apenas costumes antigos.",
+      "Cultura possui autoridade superior aos princípios bíblicos sempre que precisa contextualizar."
     ],
     answer: 0,
     explanation: "Aula 02: 'Criação é tudo o que saiu das mãos de Deus e cultura é tudo que o ser humano vier a produzir a partir da criação de Deus' (ex.: limão é criação, limonada é cultura)."
@@ -1329,12 +1423,12 @@ const QUESTIONS = [
     modName: "Módulo III · Cosmovisão Bíblica",
     q: "De acordo com a Aula 02 de Cosmovisão Bíblica, qual deve ser a postura do cristão diante de temas culturais e morais contemporâneos?",
     options: [
-      "Assumir neutralidade absoluta para não gerar conflitos em nenhum ambiente social.",
       "Posicionar-se com firmeza na verdade bíblica, com amor, sabedoria e clareza de princípios.",
-      "Rejeitar qualquer diálogo com pessoas que pensam diferente da fé cristã.",
-      "Moldar os princípios das Escrituras ao consenso majoritário da cultura atual."
+      "Moldar os princípios das Escrituras ao consenso majoritário da cultura atual.",
+      "Assumir neutralidade absoluta para não gerar conflitos em nenhum ambiente social.",
+      "Rejeitar qualquer diálogo com pessoas que pensam diferente da fé cristã."
     ],
-    answer: 1,
+    answer: 0,
     explanation: "Aula 02 (Cosmovisão Bíblica): A cosmovisão cristã chama o crente a não viver em omissão ou neutralidade diante da verdade, mas a se posicionar com convicção e fidelidade a Deus."
   },
   {
@@ -1345,8 +1439,8 @@ const QUESTIONS = [
     options: [
       "Toda ferramenta digital é pecaminosa e deve ser completamente abandonada pela igreja.",
       "Terceirizar a inspiração e seguir algoritmos passivamente reduz a reflexão e a dependência do Espírito.",
-      "A inteligência artificial substitui com vantagem a meditação pessoal nas Escrituras.",
-      "As redes sociais são neutras e não exercem influência na construção da cosmovisão."
+      "As redes sociais são neutras e não exercem influência na construção da cosmovisão.",
+      "A inteligência artificial substitui com vantagem a meditação pessoal nas Escrituras."
     ],
     answer: 1,
     explanation: "Aula 02 (Cybercultura): Não se rejeita a tecnologia, mas alerta-se contra terceirizar a fonte de inspiração, sofrer indução algorítmica e perder tempo de reflexão, devoção e dependência do Espírito Santo."
@@ -1357,12 +1451,12 @@ const QUESTIONS = [
     modName: "Módulo III · Cosmovisão Bíblica",
     q: "O que demonstram os estudos científicos citados na Aula 02 (Hospital McLean e pesquisa coronariana de Randolph Byrd)?",
     options: [
-      "Que a fé dispensa qualquer acompanhamento médico ou tratamento clínico.",
       "Que pesquisas científicas observam benefícios associados à fé e à oração na recuperação.",
+      "Que o cristão fiel fica totalmente isento de enfermidades e sofrimentos físicos.",
       "Que apenas pacientes sem crença religiosa respondem bem a terapias.",
-      "Que o cristão fiel fica totalmente isento de enfermidades e sofrimentos físicos."
+      "Que a fé dispensa qualquer acompanhamento médico ou tratamento clínico."
     ],
-    answer: 1,
+    answer: 0,
     explanation: "Aula 02: Os estudos citados (Hospital McLean e Randolph Byrd, ligados à Neuroteologia) mostraram melhor resposta clínica e menos complicações em pacientes com fé ou que receberam oração."
   },
   {
@@ -1373,8 +1467,8 @@ const QUESTIONS = [
     options: [
       "Abandonar a dispensação da graça e retornar ao regime da lei mosaica.",
       "Rejeitar o legalismo, o esforço próprio e a religiosidade de rituais, vivendo livre em Cristo.",
-      "Desconsiderar completamente o ensino ético das Escrituras no dia a dia.",
-      "Usar a liberdade cristã como justificativa para praticar desejos da carne."
+      "Usar a liberdade cristã como justificativa para praticar desejos da carne.",
+      "Desconsiderar completamente o ensino ético das Escrituras no dia a dia."
     ],
     answer: 1,
     explanation: "Aula 03: Jogar fora o filho da escrava significa tirar a centralidade da força humana, abandonar o peso de rituais, o legalismo e a mentalidade de servidão, firmando-se na graça."
@@ -1385,12 +1479,12 @@ const QUESTIONS = [
     modName: "Módulo III · Cosmovisão Bíblica",
     q: "Na Aula 04, quais são os princípios irrefutáveis estabelecidos sobre a sexualidade na cosmovisão bíblica cristã?",
     options: [
-      "Deus criou dois gêneros (homem e mulher) e instituiu o sexo no casamento heterossexual, sendo porneia toda relação fora dele.",
-      "A sexualidade é uma construção puramente cultural sem padrão moral absoluto nas Escrituras.",
       "As orientações bíblicas sobre sexualidade aplicam-se apenas ao Antigo Testamento.",
-      "O relacionamento conjugal existe exclusivamente para reprodução biológica sem dimensão afetiva."
+      "O relacionamento conjugal existe exclusivamente para reprodução biológica sem dimensão afetiva.",
+      "Deus criou dois gêneros (homem e mulher) e instituiu o sexo no casamento heterossexual, sendo porneia toda relação fora dele.",
+      "A sexualidade é uma construção puramente cultural sem padrão moral absoluto nas Escrituras."
     ],
-    answer: 0,
+    answer: 2,
     explanation: "Aula 04: A apostila destaca como princípios irrefutáveis que Deus criou homem e mulher (Gn 1:27), instituiu a sexualidade no casamento heterossexual (Gn 2:24) e define 'porneia' como qualquer relação fora do casamento."
   },
   {
@@ -1400,11 +1494,11 @@ const QUESTIONS = [
     q: "Sobre a relação do cristão com a natureza na Aula 04, qual atitude a apostila critica?",
     options: [
       "Exercer o cuidado responsável confiado por Deus ao ser humano na criação.",
-      "A postura passiva resumida em 'eu não maltrato, mas também não cuido', propondo ação ativa.",
       "O princípio bíblico de descanso da terra e respeito à vida dos animais.",
+      "A postura passiva resumida em 'eu não maltrato, mas também não cuido', propondo ação ativa.",
       "O uso de elementos da natureza nas parábolas ensinadas por Jesus."
     ],
-    answer: 1,
+    answer: 2,
     explanation: "Aula 04: Honrar a criação de Deus não é opcional nem se resume a apenas não maltratar; envolve ações propositivas de cuidado como missão do corpo de Cristo."
   },
   {
@@ -1413,12 +1507,12 @@ const QUESTIONS = [
     modName: "Módulo IV · Mover Profético",
     q: "Na Aula 01, quais são os dois termos hebraicos antigos para 'profeta' e quais aspectos cada um destaca?",
     options: [
-      "Roeh ('vidente', aspecto receptivo de ver) e Nabi' ('porta-voz', aspecto ativo de falar).",
-      "Makom ('posição estabelecida') e Halakhah ('caminhada prática diária').",
+      "Ga'avah ('elevar-se') e Yarah ('apontar a direção').",
       "Natzav ('ficar de pé') e Dor ('círculo geracional').",
-      "Ga'avah ('elevar-se') e Yarah ('apontar a direção')."
+      "Roeh ('vidente', aspecto receptivo de ver) e Nabi' ('porta-voz', aspecto ativo de falar).",
+      "Makom ('posição estabelecida') e Halakhah ('caminhada prática diária')."
     ],
-    answer: 0,
+    answer: 2,
     explanation: "Aula 01: 'Roeh' (vidente) destaca o aspecto receptivo de ver no mundo espiritual; 'Nabi'' (aquele que fala/porta-voz) destaca o aspecto ativo de jorrar e anunciar as palavras de Deus."
   },
   {
@@ -1427,12 +1521,12 @@ const QUESTIONS = [
     modName: "Módulo IV · Mover Profético",
     q: "Segundo a Aula 01, qual é o resultado final e essencial de toda ação genuína do ministério profético?",
     options: [
-      "Anunciar previsões isoladas desconectadas da natureza e da vontade de Deus.",
-      "Trazer uma visão sobrenatural de destino, consumação e esperança ligada ao plano eterno.",
       "Conquistar aplauso público dizendo apenas aquilo que os ouvintes desejam escutar.",
-      "Substituir o estudo da Palavra escrita por experiências emocionais momentâneas."
+      "Substituir o estudo da Palavra escrita por experiências emocionais momentâneas.",
+      "Anunciar previsões isoladas desconectadas da natureza e da vontade de Deus.",
+      "Trazer uma visão sobrenatural de destino, consumação e esperança ligada ao plano eterno."
     ],
-    answer: 1,
+    answer: 3,
     explanation: "Aula 01 (Propósito/Destino): Nada pode ser considerado profético se não trouxer uma visão sobrenatural de destino, consumação e esperança alinhada ao plano eterno de Deus (Pv 29:18)."
   },
   {
@@ -1441,10 +1535,10 @@ const QUESTIONS = [
     modName: "Módulo IV · Mover Profético",
     q: "De acordo com a Aula 02, qual é a essência fundamental do ofício de um profeta?",
     options: [
-      "Entregar decretos públicos constantemente para ganhar visibilidade ministerial.",
+      "Proferir apenas palavras duras de juízo sem espaço para intercessão.",
       "Ser, em tempo integral, amigo de Deus, a quem o Senhor confia seus segredos.",
       "Atuar de forma independente e isolada sem prestar contas à igreja local.",
-      "Proferir apenas palavras duras de juízo sem espaço para intercessão."
+      "Entregar decretos públicos constantemente para ganhar visibilidade ministerial."
     ],
     answer: 1,
     explanation: "Aula 02: A essência do chamado do profeta é ser amigo de Deus em tempo integral, vivendo no temor do Senhor para receber seus segredos e propósitos (Am 3:7; Sl 25:14)."
@@ -1455,12 +1549,12 @@ const QUESTIONS = [
     modName: "Módulo IV · Mover Profético",
     q: "Na Aula 02, a partir do exemplo de Balaão, o que define verdadeiramente um falso profeta?",
     options: [
-      "Cometer um erro de percepção durante o processo de amadurecimento espiritual.",
       "A intenção corrompida do coração, movida por lucro, favores ou reconhecimento humano.",
       "Trazer uma palavra de alerta que confronta o rumo errado de uma liderança.",
+      "Cometer um erro de percepção durante o processo de amadurecimento espiritual.",
       "Colocar-se na brecha para interceder pela misericórdia de Deus sobre o povo."
     ],
-    answer: 1,
+    answer: 0,
     explanation: "Aula 02: Balaão não errou suas profecias sobre Israel, mas é considerado falso profeta pela motivação corrompida do coração em busca de dinheiro, favores e reconhecimento humano."
   },
   {
@@ -1469,12 +1563,12 @@ const QUESTIONS = [
     modName: "Módulo IV · Mover Profético",
     q: "Quais são os dois papéis complementares exercidos pelo profeta como 'membro de um corpo' na Aula 02?",
     options: [
-      "Legislador e administrador financeiro da comunidade.",
       "Mensageiro (leva sinais de Deus ao corpo) e intercessor (leva dores do corpo a Deus).",
       "Historiador oficial e guardião das tradições cerimoniais.",
+      "Legislador e administrador financeiro da comunidade.",
       "Juiz de tribunais civis e conselheiro político dos governantes."
     ],
-    answer: 1,
+    answer: 0,
     explanation: "Aula 02: Assim como o sistema nervoso liga o cérebro ao corpo e leva sinais de dor de volta ao cérebro, o profeta atua como mensageiro e intercessor."
   },
   {
@@ -1483,12 +1577,12 @@ const QUESTIONS = [
     modName: "Módulo IV · Mover Profético",
     q: "Qual advertência a Aula 02 faz sobre a rebeldia e a insubordinação no ministério profético (citando 1 Samuel 15:23)?",
     options: [
-      "Que a rebeldia é justificável sempre que o profeta afirma obedecer apenas a Deus.",
-      "Que a rebelião é como o pecado de feitiçaria e a insubordinação é como idolatria.",
       "Que o temor dos homens só é vencido quando o profeta rejeita toda liderança.",
-      "Que o espírito de partidarismo fortalece a integridade da palavra profética."
+      "Que o espírito de partidarismo fortalece a integridade da palavra profética.",
+      "Que a rebeldia é justificável sempre que o profeta afirma obedecer apenas a Deus.",
+      "Que a rebelião é como o pecado de feitiçaria e a insubordinação é como idolatria."
     ],
-    answer: 1,
+    answer: 3,
     explanation: "Aula 02: Citando 1 Samuel 15:23, a apostila alerta que rebeldia e obstinação/insubordinação são comparadas à feitiçaria e à idolatria, exigindo submissão ao Corpo e guarda do coração."
   },
   {
@@ -1497,12 +1591,12 @@ const QUESTIONS = [
     modName: "Módulo IV · Mover Profético",
     q: "Na Aula 03, segundo Efésios 4:11-14, qual é a finalidade dos cinco dons ministeriais dados por Cristo à Igreja?",
     options: [
-      "Centralizar toda a atividade espiritual exclusivamente nas mãos dos líderes.",
       "Aperfeiçoar os santos e edificar o corpo até a unidade, maturidade e plenitude de Cristo.",
       "Substituir a atuação individual do Espírito Santo na vida dos membros.",
+      "Centralizar toda a atividade espiritual exclusivamente nas mãos dos líderes.",
       "Estabelecer uma hierarquia permanente onde os membros não precisam ouvir a Deus."
     ],
-    answer: 1,
+    answer: 0,
     explanation: "Aula 03: Os cinco dons ministeriais preparam os santos para a obra do ministério, edificando o corpo até a unidade da fé e maturidade em Cristo, protegendo contra ventos de doutrina."
   },
   {
@@ -1512,11 +1606,11 @@ const QUESTIONS = [
     q: "Na Aula 03 de Mover Profético, como a graça de Deus se manifesta na vida de quem é chamado e capacitado para servir?",
     options: [
       "Como recompensa merecida por um histórico impecável de acertos espirituais.",
-      "Como favor imerecido que alcança, transforma e capacita pessoas apesar de falhas passadas.",
       "Como privilégio exclusivo de líderes com anos de experiência ministerial.",
-      "Como substituto da obediência e da santidade na vida do cristão."
+      "Como substituto da obediência e da santidade na vida do cristão.",
+      "Como favor imerecido que alcança, transforma e capacita pessoas apesar de falhas passadas."
     ],
-    answer: 1,
+    answer: 3,
     explanation: "Aula 03 (Mover Profético): A graça revela o favor imerecido de Deus que restaura, transforma trajetórias — como a de Paulo — e capacita para o serviço no Corpo."
   },
   {
@@ -1539,12 +1633,12 @@ const QUESTIONS = [
     modName: "Módulo IV · Mover Profético",
     q: "De acordo com a Aula 04, por que as profecias na Nova Aliança não são infalíveis e precisam ser julgadas?",
     options: [
-      "Porque o dom da profecia deixou de existir após o período apostólico.",
-      "Porque o crente pode errar em alguma das três etapas: receber, interpretar ou aplicar.",
       "Porque apenas profecias iniciadas com 'assim diz o Senhor' possuem autoridade.",
-      "Porque o Espírito Santo comunica mensagens incompletas aos crentes."
+      "Porque o Espírito Santo comunica mensagens incompletas aos crentes.",
+      "Porque o crente pode errar em alguma das três etapas: receber, interpretar ou aplicar.",
+      "Porque o dom da profecia deixou de existir após o período apostólico."
     ],
-    answer: 1,
+    answer: 2,
     explanation: "Aula 04: Paulo orienta julgar as profecias (1 Co 14:29, 32) porque, mesmo bem-intencionado, todo crente pode errar ao receber a revelação, interpretá-la ou aplicá-la no contexto."
   },
   {
@@ -1553,12 +1647,12 @@ const QUESTIONS = [
     modName: "Módulo V · Novo Testamento",
     q: "Na seção histórica (1.1), como são caracterizadas as três principais influências culturais do cenário em que Jesus viveu?",
     options: [
-      "Grega: intelectualidade e teoria; Hebraica: passado e tradições; Romana: pragmatismo e força.",
       "Grega: pragmatismo militar; Hebraica: especulação filosófica; Romana: misticismo oriental.",
-      "Grega: sacrifícios rituais; Hebraica: democracia direta; Romana: isolamento cultural.",
-      "Todas compartilhavam exatamente a mesma visão histórica e religiosa."
+      "Grega: intelectualidade e teoria; Hebraica: passado e tradições; Romana: pragmatismo e força.",
+      "Todas compartilhavam exatamente a mesma visão histórica e religiosa.",
+      "Grega: sacrifícios rituais; Hebraica: democracia direta; Romana: isolamento cultural."
     ],
-    answer: 0,
+    answer: 1,
     explanation: "Módulo V (1.1): A cultura grega focava no poder mental/intelectualidade e teorias; a hebraica estava ancorada no passado e nas tradições; e a romana era voltada ao pragmatismo, presente e força."
   },
   {
@@ -1567,12 +1661,12 @@ const QUESTIONS = [
     modName: "Módulo V · Novo Testamento",
     q: "Sobre o sistema tributário no tempo de Jesus, o que informa a apostila no Módulo V?",
     options: [
+      "Os impostos romanos eram cobrados exclusivamente em moedas de ouro cunhadas em Jerusalém.",
       "A população judaica era isenta de impostos imperiais e pagava apenas ofertas voluntárias.",
       "Havia impostos romanos (diretos e indiretos) e tributos judaicos, como o imposto do templo e o dízimo.",
-      "Os impostos romanos eram cobrados exclusivamente em moedas de ouro cunhadas em Jerusalém.",
       "Apenas os proprietários de terras urbanas pagavam tributos religiosos ao santuário."
     ],
-    answer: 1,
+    answer: 2,
     explanation: "Módulo V: Existiam impostos romanos diretos (terra pago in natura e imposto pessoal) e indiretos (alfândegas, pontes, estradas), além dos tributos judaicos como o imposto do templo e o primeiro dízimo."
   },
   {
@@ -1581,12 +1675,12 @@ const QUESTIONS = [
     modName: "Módulo V · Novo Testamento",
     q: "Qual era a característica central do Yom Kippur (Grande Dia da Expiação) descrita na seção de Religião?",
     options: [
-      "Era celebrado na primavera com pães ázimos para recordar a saída do Egito.",
-      "Ocorria cinco dias antes da Festa das Tendas, com jejum, sacrifícios e o bode expiatório.",
       "Durava oito dias no fim de dezembro para celebrar a nova consagração do templo.",
-      "Era celebrado em fevereiro ou março com alegria popular para lembrar o livro de Ester."
+      "Era celebrado na primavera com pães ázimos para recordar a saída do Egito.",
+      "Era celebrado em fevereiro ou março com alegria popular para lembrar o livro de Ester.",
+      "Ocorria cinco dias antes da Festa das Tendas, com jejum, sacrifícios e o bode expiatório."
     ],
-    answer: 1,
+    answer: 3,
     explanation: "Módulo V (1.3): O Yom Kippur ocorria 5 dias antes da Festa das Tendas, com jejum rigoroso, entrada do sumo sacerdote no Santo dos Santos e envio do bode expiatório ao deserto."
   },
   {
@@ -1595,12 +1689,12 @@ const QUESTIONS = [
     modName: "Módulo V · Novo Testamento",
     q: "Qual grupo religioso judaico do século I interpretava a lei ao pé da letra, rejeitava a tradição oral e não cria em anjos, demônios nem ressurreição?",
     options: [
+      "Essênios, que viviam em comunidades reclusas com rigoroso ascetismo.",
       "Fariseus, que valorizavam a tradição oral e criam na ressurreição.",
       "Saduceus, ligados à linhagem sacerdotal de Sadoque e próximos ao poder político.",
-      "Zelotes, que defendiam a resistência armada contra o domínio romano.",
-      "Essênios, que viviam em comunidades reclusas com rigoroso ascetismo."
+      "Zelotes, que defendiam a resistência armada contra o domínio romano."
     ],
-    answer: 1,
+    answer: 2,
     explanation: "Módulo V (2.1): Os saduceus interpretavam a lei ao pé da letra, não valorizavam a tradição oral, não criam em anjos, demônios nem na ressurreição dos mortos, e eram próximos ao poder político."
   },
   {
@@ -1609,12 +1703,12 @@ const QUESTIONS = [
     modName: "Módulo V · Novo Testamento",
     q: "Como o Módulo V distingue os Zelotes dos Essênios no contexto judaico do primeiro século?",
     options: [
-      "Zelotes defendiam luta armada contra Roma; Essênios viviam em comunidades reclusas e celibatárias.",
       "Zelotes colaboravam politicamente com Herodes; Essênios lideravam revoltas militares.",
       "Zelotes rejeitavam toda a lei mosaica; Essênios administravam o sinédrio em Jerusalém.",
-      "Ambos eram partidos políticos helenistas favoráveis ao culto ao imperador."
+      "Ambos eram partidos políticos helenistas favoráveis ao culto ao imperador.",
+      "Zelotes defendiam luta armada contra Roma; Essênios viviam em comunidades reclusas e celibatárias."
     ],
-    answer: 0,
+    answer: 3,
     explanation: "Módulo V (2.3 e 2.4): Os zelotes ('Kanai') defendiam o combate armado contra Roma e recusavam chamar César de kyrios; os essênios derivaram dos fariseus e viviam em comunidades reclusas, celibatárias e rigorosas."
   },
   {
@@ -1623,12 +1717,12 @@ const QUESTIONS = [
     modName: "Módulo V · Novo Testamento",
     q: "Como a seção 3 do Módulo V sintetiza a ênfase e o público original de cada um dos quatro Evangelhos?",
     options: [
+      "Lucas escreveu para os judeus de Jerusalém e Mateus escreveu para os oficiais romanos.",
       "Mateus aos judeus; Marcos (ação) aos romanos; Lucas (Filho do homem) aos gregos; João (Filho de Deus) à igreja.",
-      "Todos os quatro evangelhos foram escritos exclusivamente para comunidades gentias da Grécia.",
       "Marcos e João formam os evangelhos sinóticos, enquanto Mateus e Lucas são cartas pastorais.",
-      "Lucas escreveu para os judeus de Jerusalém e Mateus escreveu para os oficiais romanos."
+      "Todos os quatro evangelhos foram escritos exclusivamente para comunidades gentias da Grécia."
     ],
-    answer: 0,
+    answer: 1,
     explanation: "Módulo V (3.1–3.5): Mateus conecta Antiga e Nova Aliança para judeus; Marcos destaca ação/prodígios para romanos; Lucas apresenta Jesus como Filho do homem para gregos; João apresenta o Filho de Deus para a igreja."
   },
   {
@@ -1637,12 +1731,12 @@ const QUESTIONS = [
     modName: "Módulo V · Novo Testamento",
     q: "Qual é a mensagem central apontada para 1 e 2 Tessalonicenses e quais são as palavras-chave da carta aos Efésios?",
     options: [
-      "Tessalonicenses: viver como se Cristo voltasse em 100 anos e praticar a fé como se voltasse em 1 minuto; Efésios: Nele, andar e permanecer.",
-      "Tessalonicenses: justificação pela fé sem obras; Efésios: correção de abusos na ceia.",
       "Tessalonicenses: reconciliação de escravos fugitivos; Efésios: defesa contra o gnosticismo.",
+      "Tessalonicenses: justificação pela fé sem obras; Efésios: correção de abusos na ceia.",
+      "Tessalonicenses: viver como se Cristo voltasse em 100 anos e praticar a fé como se voltasse em 1 minuto; Efésios: Nele, andar e permanecer.",
       "Tessalonicenses: superioridade do sacerdócio de Cristo; Efésios: liderança pastoral em Creta."
     ],
-    answer: 0,
+    answer: 2,
     explanation: "Módulo V (5.5 e 5.8): Efésios tem como palavras-chave 'Nele', 'andar' e 'permanecer'; Tessalonicenses ensina a trabalhar normalmente como se Cristo demorasse 100 anos e viver intensamente como se voltasse em 1 minuto."
   },
   {
@@ -1651,12 +1745,12 @@ const QUESTIONS = [
     modName: "Módulo V · Novo Testamento",
     q: "Na sinopse das epístolas (seção 5), quais são os focos principais de Gálatas, Tiago e 1 João?",
     options: [
-      "Gálatas combate o legalismo judaizante; Tiago enfatiza a fé prática nas obras; 1 João combate o gnosticismo.",
-      "Gálatas trata da organização de presbíteros; Tiago defende a salvação por rituais; 1 João narra viagens.",
+      "Gálatas e Tiago foram dirigidas exclusivamente ao imperador romano.",
       "Todas as três epístolas foram escritas por Pedro durante a perseguição em Roma.",
-      "Gálatas e Tiago foram dirigidas exclusivamente ao imperador romano."
+      "Gálatas combate o legalismo judaizante; Tiago enfatiza a fé prática nas obras; 1 João combate o gnosticismo.",
+      "Gálatas trata da organização de presbíteros; Tiago defende a salvação por rituais; 1 João narra viagens."
     ],
-    answer: 0,
+    answer: 2,
     explanation: "Módulo V (5.4, 5.12 e 5.14): Gálatas é o hino da liberdade cristã contra o legalismo; Tiago mostra as obras como consequência da fé verdadeira; 1 João combate o gnosticismo e exorta a permanecer na verdade."
   },
   {
@@ -1665,12 +1759,12 @@ const QUESTIONS = [
     modName: "Módulo V · Novo Testamento",
     q: "Nos fundamentos da fé cristã (seções 6 a 8), como se diferenciam 'justificação', 'regeneração' e 'santificação'?",
     options: [
-      "Justificação muda a posição legal em Cristo; regeneração é o novo nascimento instantâneo; santificação é o aperfeiçoamento progressivo.",
       "Justificação e santificação são atos instantâneos idênticos; regeneração ocorre apenas após a morte física.",
       "Regeneração é conquistada aos poucos pelo esforço humano; justificação anula a lei sem pagamento.",
+      "Justificação muda a posição legal em Cristo; regeneração é o novo nascimento instantâneo; santificação é o aperfeiçoamento progressivo.",
       "Santificação significa atingir perfeição absoluta imediata para manter a salvação."
     ],
-    answer: 0,
+    answer: 2,
     explanation: "Módulo V (6–8): A justificação remove a culpa e imputa a justiça de Cristo (Rm 3:24-26); a regeneração é o milagre instantâneo do novo nascimento; a santificação é o processo contínuo de aperfeiçoamento e mente renovada."
   },
   {
@@ -1680,9 +1774,9 @@ const QUESTIONS = [
     q: "O que significa o termo grego Escathos e qual é a motivação principal do livro do Apocalipse segundo a Aula 01?",
     options: [
       "Significa 'últimas coisas'; traz advertências às igrejas, estímulo ao avivamento e a vitória final em Jesus.",
+      "Significa 'juízo secreto'; destina-se apenas a especialistas sem aplicação prática para a igreja.",
       "Significa 'história antiga'; registra apenas acontecimentos políticos encerrados no primeiro século.",
-      "Significa 'milênio terreno'; contém exclusivamente genealogias e leis cerimoniais.",
-      "Significa 'juízo secreto'; destina-se apenas a especialistas sem aplicação prática para a igreja."
+      "Significa 'milênio terreno'; contém exclusivamente genealogias e leis cerimoniais."
     ],
     answer: 0,
     explanation: "Aula 01: 'Escathos' significa última ou últimas coisas; o Apocalipse adverte contra males nas igrejas, estimula o avivamento espiritual e assegura o triunfo final de Cristo e da Igreja."
@@ -1693,12 +1787,12 @@ const QUESTIONS = [
     modName: "Módulo VI · Fim dos Tempos",
     q: "Quais são os quatro principais sistemas de interpretação do Apocalipse apresentados na Aula 01?",
     options: [
-      "Futurista, histórico, preterista e simbólico (idealista/espiritualista).",
-      "Pré-tribulacionista, mesotribulacionista, pós-tribulacionista e universalista.",
       "Literalista radical, alegórico medieval, gnóstico e racionalista.",
-      "Dispensacionalista, reformado, patrístico e escolástico."
+      "Pré-tribulacionista, mesotribulacionista, pós-tribulacionista e universalista.",
+      "Dispensacionalista, reformado, patrístico e escolástico.",
+      "Futurista, histórico, preterista e simbólico (idealista/espiritualista)."
     ],
-    answer: 0,
+    answer: 3,
     explanation: "Aula 01: Os quatro sistemas principais são o futurista, o histórico, o preterista e o simbólico (também chamado de idealista ou espiritualista)."
   },
   {
@@ -1708,9 +1802,9 @@ const QUESTIONS = [
     q: "Qual postura interpretativa e contexto histórico são destacados na Aula 01 para o livro do Apocalipse?",
     options: [
       "Leitura em parte literal e parte simbólica apoiada na própria Bíblia, no contexto de culto ao imperador (~96 d.C.).",
+      "Escrito durante a Reforma Protestante para responder às controvérsias da Europa.",
       "Leitura exclusivamente literal de cada imagem, escrito antes do ministério terreno de Jesus.",
-      "Leitura puramente simbólica sem qualquer vínculo com o Antigo Testamento ou a história.",
-      "Escrito durante a Reforma Protestante para responder às controvérsias da Europa."
+      "Leitura puramente simbólica sem qualquer vínculo com o Antigo Testamento ou a história."
     ],
     answer: 0,
     explanation: "Aula 01: A apostila entende o texto como em parte literal e parte simbólico, interpretado à luz da própria Bíblia (especialmente o AT), escrito por João em Patmos por volta de 96 d.C. sob Domiciano."
@@ -1721,12 +1815,12 @@ const QUESTIONS = [
     modName: "Módulo VI · Fim dos Tempos",
     q: "Na Aula 02, qual associação simbólica correta corresponde à visão do Cristo glorificado em Apocalipse 1?",
     options: [
-      "Vestes talares: justiça; cabelos brancos: sabedoria; olhos de fogo: discernimento; pés de bronze: julgamento.",
-      "Vestes talares: fragilidade; cabelos brancos: velhice; pés de bronze: recuo; espada: derrota.",
+      "Rosto como o Sol: ocultamento da verdade; voz de muitas águas: silêncio eterno.",
       "Sete candelabros: sete imperadores; sete estrelas: sete cidades pagãs.",
-      "Rosto como o Sol: ocultamento da verdade; voz de muitas águas: silêncio eterno."
+      "Vestes talares: fragilidade; cabelos brancos: velhice; pés de bronze: recuo; espada: derrota.",
+      "Vestes talares: justiça; cabelos brancos: sabedoria; olhos de fogo: discernimento; pés de bronze: julgamento."
     ],
-    answer: 0,
+    answer: 3,
     explanation: "Aula 02: Vestes talares representam alta justiça; cabelos brancos, sabedoria; olhos como chama de fogo, ver além das aparências; pés como bronze polido, julgamento; espada da boca, decretos de Deus; rosto como o Sol, iluminação/justiça."
   },
   {
@@ -1735,12 +1829,12 @@ const QUESTIONS = [
     modName: "Módulo VI · Fim dos Tempos",
     q: "Na Aula 03, o que simbolizam os Vinte e Quatro Anciãos e o Cordeiro com sete chifres e sete olhos (Apocalipse 4 e 5)?",
     options: [
-      "Anciãos: as 12 tribos e os 12 apóstolos (igreja de todos os tempos); Cordeiro: Cristo em poder perfeito e plenitude do Espírito.",
-      "Anciãos: 24 governantes romanos; Cordeiro: o mensageiro caído da terceira trombeta.",
       "Anciãos: as sete igrejas da Ásia; Cordeiro: a cidade histórica da Babilônia.",
-      "Anciãos: anjos das taças; Cordeiro: a besta que sobe da terra."
+      "Anciãos: anjos das taças; Cordeiro: a besta que sobe da terra.",
+      "Anciãos: as 12 tribos e os 12 apóstolos (igreja de todos os tempos); Cordeiro: Cristo em poder perfeito e plenitude do Espírito.",
+      "Anciãos: 24 governantes romanos; Cordeiro: o mensageiro caído da terceira trombeta."
     ],
-    answer: 0,
+    answer: 2,
     explanation: "Aula 03: Os 24 anciãos representam as 12 tribos de Israel e os 12 apóstolos (a igreja de todos os tempos); o Cordeiro simboliza Jesus Cristo com poder perfeito (7 chifres) e plenitude do Espírito (7 olhos)."
   },
   {
@@ -1749,12 +1843,12 @@ const QUESTIONS = [
     modName: "Módulo VI · Fim dos Tempos",
     q: "Sobre os quatro cavalos dos selos e o sentido das sete trombetas na Aula 03, o material ensina que:",
     options: [
-      "Os cavalos representam evangelização, perseguição, escassez econômica e morte; as trombetas chamam ao arrependimento.",
       "Os cavalos representam apenas animais literais; as trombetas anunciam o fim imediato sem chance de arrependimento.",
+      "Nenhum dos selos ou trombetas possui relação com a história da igreja.",
       "O cavalo branco simboliza o anticristo e a sétima trombeta simboliza a derrota da igreja.",
-      "Nenhum dos selos ou trombetas possui relação com a história da igreja."
+      "Os cavalos representam evangelização, perseguição, escassez econômica e morte; as trombetas chamam ao arrependimento."
     ],
-    answer: 0,
+    answer: 3,
     explanation: "Aula 03: Cavalo branco (evangelização), vermelho (perseguição), preto (área econômica/escassez e injustiça) e amarelo (morte e inferno); as trombetas são anúncios de advertência chamando ao arrependimento."
   },
   {
@@ -1763,12 +1857,12 @@ const QUESTIONS = [
     modName: "Módulo VI · Fim dos Tempos",
     q: "Na Aula 04, o que representam as Duas Testemunhas e a Besta (Apocalipse 11 e 13)?",
     options: [
-      "Duas Testemunhas: a igreja testemunhando sob perseguição; Besta: maldade contra a igreja unindo poder político e religioso.",
-      "Duas Testemunhas: dois reis do Oriente; Besta: um fenômeno climático passageiro.",
       "Duas Testemunhas: anjos caídos do abismo; Besta: o santuário celestial.",
-      "Ambas as figuras simbolizam exclusivamente o império persa no Antigo Testamento."
+      "Ambas as figuras simbolizam exclusivamente o império persa no Antigo Testamento.",
+      "Duas Testemunhas: dois reis do Oriente; Besta: um fenômeno climático passageiro.",
+      "Duas Testemunhas: a igreja testemunhando sob perseguição; Besta: maldade contra a igreja unindo poder político e religioso."
     ],
-    answer: 0,
+    answer: 3,
     explanation: "Aula 04: As Duas Testemunhas representam a igreja de todos os tempos no poder do evangelho e na perseguição; a Besta simboliza toda maldade contra a igreja combinando poder governamental (mar) e religioso (terra)."
   },
   {
@@ -1777,12 +1871,12 @@ const QUESTIONS = [
     modName: "Módulo VI · Fim dos Tempos",
     q: "Como a Aula 04 aborda as interpretações do número 666 e o simbolismo da marca na mão e na fronte?",
     options: [
-      "Discute leituras históricas (como Nero) e críticas à teoria do 'chip', destacando o homem (6) querendo ser Deus (3) nas ações e mente.",
       "Afirma que a única interpretação biblicamente aceita é a implantação de um chip eletrônico subcutâneo.",
+      "Discute leituras históricas (como Nero) e críticas à teoria do 'chip', destacando o homem (6) querendo ser Deus (3) nas ações e mente.",
       "Ensina que o número 666 simboliza a perfeição divina e a vitória final dos santos.",
       "Sustenta que a marca na fronte indica obediência fiel aos mandamentos de Cristo."
     ],
-    answer: 0,
+    answer: 1,
     explanation: "Aula 04: O texto apresenta interpretações históricas (Nero via gematria, datas/manuscrito 616) e critica a teoria recente do 'chip da besta', destacando o simbolismo do homem (6) querendo ocupar o lugar de Deus (3) na ação (mão) e nas filosofias/mente (fronte)."
   },
   {
@@ -1791,12 +1885,12 @@ const QUESTIONS = [
     modName: "Módulo VI · Fim dos Tempos",
     q: "Na Aula 05, como são descritos o Falso Profeta, os 144.000 e a 'Grande Babilônia'?",
     options: [
-      "Falso Profeta: engana com sinais e vai para o lago de fogo; 144.000: multidão dos redimidos; Babilônia: sistema corrupto.",
       "Falso Profeta: será restaurado no milênio; 144.000: apenas sacerdotes levitas; Babilônia: a Nova Jerusalém.",
-      "Falso Profeta: governa a igreja fiel; 144.000: anjos celestiais; Babilônia: o tabernáculo de Moisés.",
-      "Todos os três símbolos representam instituições beneficentes do primeiro século."
+      "Todos os três símbolos representam instituições beneficentes do primeiro século.",
+      "Falso Profeta: engana com sinais e vai para o lago de fogo; 144.000: multidão dos redimidos; Babilônia: sistema corrupto.",
+      "Falso Profeta: governa a igreja fiel; 144.000: anjos celestiais; Babilônia: o tabernáculo de Moisés."
     ],
-    answer: 0,
+    answer: 2,
     explanation: "Aula 05: O falso profeta promove a adoração à besta e é lançado no lago de fogo (Ap 19:20); os 144.000 simbolizam a igreja pura/redimidos de todos os tempos; Babilônia simboliza o sistema corrupto e idólatra."
   },
   {
@@ -1807,8 +1901,8 @@ const QUESTIONS = [
     options: [
       "A data da volta pertence ao Pai; há diversas visões do Milênio e Arrebatamento; não há 'sono da alma' e haverá Juízo Final.",
       "A data exata da Segunda Vinda já foi calculada e o 'sono da alma' é defendido como doutrina bíblica.",
-      "Existe consenso único sobre o arrebatamento pré-tribulacionista e não haverá julgamento final.",
-      "Após a morte física, a alma do crente permanece inconsciente até o fim do milênio."
+      "Após a morte física, a alma do crente permanece inconsciente até o fim do milênio.",
+      "Existe consenso único sobre o arrebatamento pré-tribulacionista e não haverá julgamento final."
     ],
     answer: 0,
     explanation: "Aulas 05–08: A data exata da volta cabe só ao Pai (At 1:7); expõem-se as visões do Milênio (pré, pós, amilenismo, dispensacionalismo) e do Arrebatamento (pré, pós, meso); rejeita-se o 'sono da alma' (Ap 6:9-11) e afirma-se o Juízo do Trono Branco e a Nova Jerusalém."
@@ -1824,7 +1918,7 @@ const MODULE_NAMES = {
   6: "Módulo VI · Fim dos Tempos"
 };
 
-const STORAGE_KEY = "escola_avance_simulado_v3_clean";
+const STORAGE_KEY = "escola_avance_simulado_v5_shuffled";
 
 let state = {
   answers: {},       // { [id]: selectedOptionIndex }
@@ -2097,10 +2191,45 @@ function render() {
         render();
       }
     });
+
+    const isLastSingle = state.singleIndex === filtered.length - 1;
+    const isLastAnswered = state.answers[currentQ.id] !== undefined;
+    if (isLastSingle && isLastAnswered) {
+      const finishCard = document.createElement("div");
+      finishCard.className = "finish-prompt-card";
+      finishCard.innerHTML = `
+        <div>
+          <div class="fp-text">Você respondeu a última questão!</div>
+          <div class="fp-sub">Clique ao lado para encerrar e gerar o relatório completo de erros e acertos.</div>
+        </div>
+        <button type="button" class="btn btn-primary" id="singleFinishReportBtn">Finalizar e Gerar Relatório</button>
+      `;
+      host.appendChild(finishCard);
+      document.getElementById("singleFinishReportBtn").addEventListener("click", () => {
+        buildResultSummary();
+      });
+    }
   } else {
     filtered.forEach((q) => {
       host.appendChild(renderQuestionCard(q));
     });
+
+    const lastQ = filtered[filtered.length - 1];
+    if (lastQ && state.answers[lastQ.id] !== undefined) {
+      const finishCard = document.createElement("div");
+      finishCard.className = "finish-prompt-card";
+      finishCard.innerHTML = `
+        <div>
+          <div class="fp-text">Última questão respondida!</div>
+          <div class="fp-sub">Gere agora o relatório detalhado com todos os seus erros e acertos.</div>
+        </div>
+        <button type="button" class="btn btn-primary" id="listFinishReportBtn">Finalizar e Gerar Relatório</button>
+      `;
+      host.appendChild(finishCard);
+      document.getElementById("listFinishReportBtn").addEventListener("click", () => {
+        buildResultSummary();
+      });
+    }
   }
 }
 
@@ -2160,6 +2289,50 @@ function buildResultSummary() {
     `;
   }
   document.getElementById("modalModBreakdown").innerHTML = breakdownHtml;
+
+  const letters = ["A", "B", "C", "D"];
+  let qReportHtml = "";
+  QUESTIONS.forEach((q) => {
+    const c = state.answers[q.id];
+    if (c === undefined) {
+      qReportHtml += `
+        <div class="report-q-item unans">
+          <div class="report-q-top">
+            <span>Q${String(q.id).padStart(2, "0")} · ${q.modName}</span>
+            <span>Não respondida</span>
+          </div>
+          <div class="report-q-title">${q.q}</div>
+          <div class="report-q-meta">Gabarito: <strong>${letters[q.answer]}</strong> — ${q.options[q.answer]}</div>
+        </div>
+      `;
+    } else if (c === q.answer) {
+      qReportHtml += `
+        <div class="report-q-item ok">
+          <div class="report-q-top">
+            <span>Q${String(q.id).padStart(2, "0")} · ${q.modName}</span>
+            <span>✓ Acerto (${letters[c]})</span>
+          </div>
+          <div class="report-q-title">${q.q}</div>
+          <div class="report-q-meta">Sua resposta: <strong>${letters[c]}</strong> — ${q.options[c]}</div>
+        </div>
+      `;
+    } else {
+      qReportHtml += `
+        <div class="report-q-item err">
+          <div class="report-q-top">
+            <span>Q${String(q.id).padStart(2, "0")} · ${q.modName}</span>
+            <span>✕ Erro (Marcou ${letters[c]} · Correta ${letters[q.answer]})</span>
+          </div>
+          <div class="report-q-title">${q.q}</div>
+          <div class="report-q-meta">
+            Sua resposta: <strong>${letters[c]}</strong> — ${q.options[c]}<br/>
+            Correta: <strong>${letters[q.answer]}</strong> — ${q.options[q.answer]}
+          </div>
+        </div>
+      `;
+    }
+  });
+  document.getElementById("modalQuestionsReport").innerHTML = qReportHtml;
   document.getElementById("resultModal").classList.add("open");
 }
 
